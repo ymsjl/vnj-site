@@ -3,6 +3,7 @@ import { readdir, readFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
+import { matchesOsakaWard } from '../src/lib/project-map.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const locales = [
@@ -44,7 +45,119 @@ async function entries(locale) {
   }));
 }
 
+test('仅将可确认的大阪市地址匹配到对应行政区', () => {
+  const chuo = { ja: '中央区', zh: '中央區' };
+  const nishi = { ja: '西区', zh: '西區' };
+  assert.equal(matchesOsakaWard('大阪府大阪市中央区平野町', chuo), true);
+  assert.equal(matchesOsakaWard('大阪 中央区本町', chuo), true);
+  assert.equal(matchesOsakaWard('大阪市中央區', chuo), true);
+  assert.equal(matchesOsakaWard('大阪府堺市西区', nishi), false);
+  assert.equal(matchesOsakaWard('大阪市中央区', nishi), false);
+  assert.equal(matchesOsakaWard('', nishi), false);
+});
+
+test('地图随滚动和反向滚动同步切换，其他分组不高亮，紧凑视口与减少动态效果保留全部项目', async () => {
+  const source = await readFile(join(root, 'src', 'components', 'home', 'ProjectMap.astro'), 'utf8');
+  const script = source.match(/<script is:inline>([\s\S]*?)<\/script>/)?.[1];
+  assert.ok(script, '缺少滚动分区脚本');
+  const element = (dataset) => {
+    const classes = new Set();
+    const attributes = new Map();
+    return {
+      dataset, attributes, inert: false,
+      classList: {
+        add: (name) => classes.add(name),
+        remove: (name) => classes.delete(name),
+        contains: (name) => classes.has(name),
+        toggle: (name, enabled) => enabled ? classes.add(name) : classes.delete(name),
+      },
+      setAttribute: (name, value) => attributes.set(name, value),
+      removeAttribute: (name) => attributes.delete(name),
+      contains: (node) => node === dataset,
+      addEventListener: (name, callback) => attributes.set(name, callback),
+      focus: () => {},
+    };
+  };
+  const areas = ['27128', '27106', '27111', 'other'].map((mapArea) => element({ mapArea }));
+  const wards = areas.slice(0, 3).map((area) => element({ mapWard: area.dataset.mapArea }));
+  const labels = wards.map((ward) => element({ mapLabel: ward.dataset.mapWard }));
+  const buttons = areas.map((area) => element({ areaTarget: area.dataset.mapArea }));
+  const listeners = new Map();
+  const frames = new Map();
+  const motion = { matches: false, addEventListener: (_, callback) => listeners.set('motion', callback) };
+  const stage = { scrollHeight: 600 };
+  let rootTop = 92;
+  const scene = element({});
+  scene.style = { removeProperty: (name) => { delete scene.style[name]; }, setProperty: (name, value) => { scene.style[name] = value; } };
+  scene.querySelector = () => stage;
+  scene.querySelectorAll = (selector) => ({
+    '[data-map-area]': areas, '[data-map-ward]': wards,
+    '[data-map-label]': labels, '[data-area-target]': buttons,
+  })[selector];
+  scene.getBoundingClientRect = () => ({ top: rootTop });
+  const context = {
+    innerWidth: 1440, innerHeight: 900, scrollY: 0,
+    document: {
+      activeElement: null,
+      querySelector: (selector) => selector === '.project-map' ? scene : { getBoundingClientRect: () => ({ height: 72 }) },
+      fonts: { ready: { then: () => {} } },
+    },
+    matchMedia: () => motion,
+    addEventListener: (name, callback) => listeners.set(name, callback),
+    requestAnimationFrame: (callback) => { frames.set(1, callback); return 1; },
+    cancelAnimationFrame: (id) => frames.delete(id),
+    window: { scrollTo: ({ top }) => { rootTop -= top - context.scrollY; context.scrollY = top; } },
+  };
+  runInNewContext(script, context, { timeout: 1000 });
+  const selected = () => areas.findIndex((area) => !area.inert);
+  const highlights = () => wards.filter((ward) => ward.classList.contains('district-active')).map((ward) => ward.dataset.mapWard);
+  const flush = () => { const callback = frames.get(1); frames.clear(); callback?.(); };
+  const step = 784;
+  for (const index of [0, 1, 2, 3, 2, 0]) {
+    rootTop = 92 - step * (index + .1);
+    listeners.get('scroll')();
+    listeners.get('scroll')();
+    assert.equal(frames.size, 1);
+    flush();
+    assert.equal(selected(), index);
+    assert.deepEqual(highlights(), index === 3 ? [] : [areas[index].dataset.mapArea]);
+    assert.equal(buttons[index].attributes.get('aria-pressed'), 'true');
+  }
+  buttons[1].attributes.get('click')();
+  assert.equal(selected(), 1);
+  flush();
+  listeners.get('scroll')();
+  motion.matches = true;
+  listeners.get('motion')();
+  assert.equal(frames.size, 0);
+  assert.ok(areas.every((area) => !area.inert && !area.attributes.has('aria-hidden')));
+  assert.equal(scene.style.height, undefined);
+  motion.matches = false;
+  context.innerWidth = 375;
+  listeners.get('resize')();
+  assert.equal(scene.classList.contains('scroll-enabled'), false);
+  context.innerWidth = 1440;
+  stage.scrollHeight = 1000;
+  listeners.get('resize')();
+  assert.equal(scene.classList.contains('scroll-enabled'), false, '内容放不进一屏时不能裁切');
+});
+
 for (const locale of locales) {
+  test(`${locale.code}：首页地图保留项目入口并与行政区分组一致`, async () => {
+    const home = main(await page(locale));
+    const groups = Array.from(home.matchAll(/<section\b[^>]*data-map-area="([^"]+)"[^>]*>([\s\S]*?)<\/section>/g));
+    const links = groups.flatMap((group) => hrefs(group[2]));
+    const projects = (await entries(locale)).filter((entry) => entry.kind === 'project');
+    const validLinks = new Set(projects.map((entry) => route(locale, `news/${entry.slug}`)));
+
+    assert.equal(links.length, Math.min(projects.length, 8));
+    assert.equal(new Set(links).size, links.length);
+    for (const link of links) assert.ok(validLinks.has(link), `地图包含非项目链接 ${link}`);
+    assert.match(home, /<svg\b[^>]*aria-hidden="true"[^>]*>/);
+    assert.equal((home.match(/class="district district-active\b/g) ?? []).length, groups.filter((group) => group[1] !== 'other').length);
+    assert.match(home, /https:\/\/creativecommons\.org\/licenses\/by-sa\/4\.0\//);
+  });
+
   test(`${locale.code}：画廊和详情共享唯一封面过渡，其他页面保持整页导航`, async () => {
     const content = await entries(locale);
     const projects = content.filter((entry) => entry.kind === 'project');

@@ -10,7 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "test:routes": "pnpm run build && node --test tests/archive-routes.test.mjs",
+    "test:routes": "pnpm run build && node --test tests/archive-routes.test.mjs tests/about-city.test.mjs",
     "content:import": "node scripts/import-vnj.mjs"
   },
   "dependencies": {

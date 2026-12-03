@@ -1,6 +1,9 @@
 ---
 import { useIntlayer } from 'astro-intlayer';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import cityBackground from '../../../assets/about-city-background.webp';
+import cityWest from '../../../assets/about-city-west.webp';
+import cityCenter from '../../../assets/about-city-center.webp';
 import { getCompany } from '../../../lib/content';
 import { alternatesFor, langAttr, localeStaticPaths, type Locale } from '../../../i18n/routing';
 
@@ -12,6 +15,14 @@ const { data, original, langOf } = await getCompany(locale);
 const { about } = data;
 const lang = (value: string, source: string) => langAttr(langOf(value, source), locale);
 const paragraphs = (text: string) => text.split(/\n{2,}/);
+// 图层按这张原图裁制，其他内容图片继续使用原图。
+const layeredCity = about.image === 'https://www.vnj.jp/wp-content/uploads/2026/01/service002.jpg';
+const cityImage = {
+  width: cityBackground.width,
+  height: cityBackground.height,
+  alt: '',
+  decoding: 'async' as const,
+};
 ---
 
 <BaseLayout locale={locale} alternates={alternatesFor('/about/')} title={String(site.nav.company)} description={about.intro.split('\n')[0]} ogImage={about.image}>
@@ -23,7 +34,11 @@ const paragraphs = (text: string) => text.split(/\n{2,}/);
     <p class="mt-[clamp(24px,4vw,48px)] ml-auto max-w-[40em] whitespace-pre-line leading-[2] text-muted" lang={lang(about.intro, original.about.intro)}>{about.intro}</p>
   </section>
 
-  <img class="mt-[clamp(40px,7vw,96px)] block aspect-[21/9] w-full object-cover max-sm:aspect-[4/3]" src={about.image} width="1920" height="823" decoding="async" alt="" />
+  {
+    !layeredCity && (
+      <img class="mt-[clamp(40px,7vw,96px)] block aspect-[21/9] w-full object-cover max-sm:aspect-[4/3]" src={about.image} width="1920" height="823" decoding="async" alt="" />
+    )
+  }
 
   <section class="wrap grid items-center gap-[clamp(28px,6vw,96px)] py-[clamp(56px,9vw,136px)] md:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]" aria-labelledby="message-title">
     <img class="aspect-[4/5] w-full object-cover" src={about.message.image} width="824" height="1030" loading="lazy" decoding="async" alt="" />
@@ -48,20 +63,30 @@ const paragraphs = (text: string) => text.split(/\n{2,}/);
     </div>
   </section>
 
-  <section class="wrap py-[clamp(56px,9vw,136px)]" aria-labelledby="profile-title">
-    <div class="grid gap-[clamp(28px,5vw,72px)] lg:grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)]">
-      <div class="grid content-start gap-4">
-        <h2 id="profile-title" class="section-title">{site.about.profile}</h2>
-        <div class="mt-4 grid grid-cols-[1.2fr_.8fr] items-end gap-3 max-lg:hidden">
-          {about.profileImages.map((src, index) => <img class:list={['w-full object-cover', index ? 'aspect-[3/4]' : 'aspect-[4/5]']} src={src} width="600" height="750" loading="lazy" decoding="async" alt="" />)}
+  <section class="profile-section relative overflow-hidden py-[clamp(56px,9vw,136px)]" aria-labelledby="profile-title" data-profile-section>
+    {layeredCity && (
+      <div class="profile-city about-city" data-profile-city aria-hidden="true">
+        <div class="about-city__scene">
+          <div class="about-city__distance">
+            <img class="about-city__layer about-city__background" src={cityBackground.src} {...cityImage} />
+            <img class="about-city__layer about-city__west" src={cityWest.src} {...cityImage} />
+            <img class="about-city__layer about-city__center" src={cityCenter.src} {...cityImage} />
+          </div>
+          <img class="about-city__layer about-city__foreground" src={cityBackground.src} {...cityImage} />
         </div>
       </div>
-      <dl class="grid gap-2">
+    )}
+    <div class="wrap relative z-[1] grid gap-[clamp(28px,5vw,72px)] lg:grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)]">
+      <div class="grid content-start gap-4">
+        <h2 id="profile-title" class="section-title">{site.about.profile}</h2>
+        {about.profileImages[0] && <img class="profile-photo mt-4 w-[66.6667%] object-cover aspect-[4/5] max-lg:hidden" src={about.profileImages[0]} width="600" height="750" loading="lazy" decoding="async" alt="" />}
+      </div>
+      <dl class="profile-list grid">
         {
           about.profile.map((row, index) => (
-            <div class="grid gap-x-8 gap-y-1 bg-panel px-[clamp(16px,2.4vw,28px)] py-4 sm:grid-cols-[9.5em_minmax(0,1fr)]">
-              <dt class="text-sm font-semibold" lang={lang(row.label, original.about.profile[index]?.label ?? '')}>{row.label}</dt>
-              <dd class="whitespace-pre-line text-[.95rem] leading-[1.85] text-muted" lang={lang(row.value, original.about.profile[index]?.value ?? '')}>{row.value}</dd>
+            <div class="profile-row grid gap-x-8 gap-y-1 py-3 sm:grid-cols-[9.5em_minmax(0,1fr)]">
+              <dt class="text-[.875rem] font-semibold" lang={lang(row.label, original.about.profile[index]?.label ?? '')}>{row.label}</dt>
+              <dd class="whitespace-pre-line text-[.875rem] leading-[1.75] text-muted" lang={lang(row.value, original.about.profile[index]?.value ?? '')}>{row.value}</dd>
             </div>
           ))
         }
@@ -73,4 +98,102 @@ const paragraphs = (text: string) => text.split(/\n{2,}/);
 <style>
   .heading { white-space: pre-line }
   .heading:lang(ja), .heading:lang(zh-Hant) { letter-spacing: -.01em; line-height: 1.3 }
+  .profile-list { gap: 0 }
+  .profile-row { border-top: 1px solid color-mix(in srgb, var(--color-ink) 18%, transparent) }
+  .profile-row:last-child { border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 18%, transparent) }
+  .profile-photo { min-width: 0 }
+  .about-city { position: relative; isolation: isolate; overflow: clip }
+  .about-city__scene {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    height: 100%;
+    aspect-ratio: 1980 / 707;
+    transform-origin: 50% 70%;
+    transform: translateX(-50%) scale(var(--zoom, 1));
+  }
+  .about-city__distance {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 70%;
+    transform: scaleY(var(--distance-rise, 1));
+  }
+  .about-city__layer { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none }
+  .about-city__background { clip-path: inset(0 0 29.9% 0) }
+  .about-city__foreground { clip-path: inset(69.9% 0 0) }
+  .about-city__west { transform-origin: 50% 46.11%; transform: scaleY(var(--west-rise, 1)) }
+  .about-city__center { transform-origin: 50% 65.06%; transform: scaleY(var(--center-rise, 1)) }
+  .profile-city {
+    position: absolute;
+    z-index: 0;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 1;
+  }
+  .profile-city .about-city__scene {
+    right: 0;
+    bottom: 0;
+    left: auto;
+    top: auto;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1980 / 707;
+    transform-origin: 50% 70%;
+    transform: translateY(calc(50% + var(--profile-y, 0px))) scale(var(--profile-zoom, 1));
+  }
 </style>
+
+<script>
+  const profile = document.querySelector<HTMLElement>('[data-profile-section]');
+  const profileCity = profile?.querySelector<HTMLElement>('[data-profile-city]');
+  const scene = profileCity?.querySelector<HTMLElement>('.about-city__scene');
+
+  if (profile && profileCity && scene) {
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const clamp = (value: number) => Math.max(0, Math.min(1, value));
+    const ease = (value: number) => value * value * (3 - 2 * value);
+    let frame = 0;
+    let previous = -1;
+
+    const draw = () => {
+      frame = 0;
+      const rect = profile.getBoundingClientRect();
+      const progress = clamp((innerHeight - rect.top) / Math.max(1, innerHeight + rect.height * 0.35));
+      if (progress === previous) return;
+      previous = progress;
+
+      const opening = ease(progress);
+      const rise = (depth: number, delay: number) => 1 - depth * (1 - ease(clamp((progress - delay) / (1 - delay))));
+      scene.style.setProperty('--profile-zoom', String(1.14 - 0.14 * opening));
+      scene.style.setProperty('--profile-y', `${24 - 24 * opening}px`);
+      scene.style.setProperty('--zoom', String(1.14 - 0.14 * opening));
+      scene.style.setProperty('--distance-rise', String(1 - 0.06 * (1 - opening)));
+      scene.style.setProperty('--west-rise', String(rise(0.24, 0.04)));
+      scene.style.setProperty('--center-rise', String(rise(0.15, 0.16)));
+    };
+
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(draw);
+    };
+
+    const updateMotion = () => {
+      if (motion.matches) {
+        removeEventListener('scroll', schedule);
+        removeEventListener('resize', schedule);
+        if (frame) cancelAnimationFrame(frame);
+        frame = 0;
+        previous = -1;
+        scene.removeAttribute('style');
+        profileCity?.removeAttribute('style');
+      } else {
+        addEventListener('scroll', schedule, { passive: true });
+        addEventListener('resize', schedule);
+        draw();
+      }
+    };
+
+    motion.addEventListener('change', updateMotion);
+    updateMotion();
+  }
+</script>
