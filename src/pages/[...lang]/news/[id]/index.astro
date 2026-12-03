@@ -1,0 +1,54 @@
+---
+import { render } from 'astro:content';
+import { useIntlayer } from 'astro-intlayer';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import { getNews, slugOf } from '../../../../lib/content';
+import { formatDate, isoDate, langAttr, langParam, locales, path, type Locale } from '../../../../i18n/routing';
+
+export const getStaticPaths = async () => {
+  const all = await Promise.all(locales.map(async (locale) => ({ locale, entries: await getNews(locale) })));
+  // 只给实际存在该篇译文的语言输出 hreflang。
+  const available = new Map<string, Locale[]>();
+  for (const { locale, entries } of all) for (const entry of entries) available.set(slugOf(entry.id), [...(available.get(slugOf(entry.id)) ?? []), locale]);
+
+  return all.flatMap(({ locale, entries }) =>
+    entries.map((entry) => ({
+      params: { lang: langParam(locale), id: slugOf(entry.id) },
+      props: { locale, entry, alternateLocales: available.get(slugOf(entry.id))! },
+    })),
+  );
+};
+
+const { locale, entry, alternateLocales } = Astro.props as Awaited<ReturnType<typeof getStaticPaths>>[number]['props'];
+const site = useIntlayer('site', locale);
+const id = slugOf(entry.id);
+const { title, date, kind, cover, titleLang, bodyLang } = entry.data;
+const { Content } = await render(entry);
+const alternates = Object.fromEntries(alternateLocales.map((code) => [code, path(`/news/${id}/`, code)]));
+---
+
+<BaseLayout locale={locale} alternates={alternates} title={title} ogImage={cover} projectTransitions={kind === 'project'}>
+  <article class="wrap pt-[clamp(32px,6vw,96px)] pb-[clamp(56px,9vw,136px)]">
+    <a class="text-link text-muted" href={path(kind === 'project' ? '/projects/' : '/news/', locale)}>
+      <span class="arrow" aria-hidden="true">&larr;</span>
+      {site.backToArchive[kind]}
+    </a>
+    <header class="mt-[clamp(20px,4vw,48px)] grid gap-4">
+      <p class="flex gap-4 text-sm font-semibold text-muted">
+        <span>{site.kind[kind]}</span>
+        <time class="tabular-nums" datetime={isoDate(date)}>{formatDate(date)}</time>
+      </p>
+      <h1 class="max-w-[20em] text-[clamp(2rem,4.6vw,3.8rem)] font-semibold leading-[1.12] tracking-[-.04em]" lang={langAttr(titleLang, locale)}>{title}</h1>
+    </header>
+    <img class="project-cover mt-[clamp(28px,5vw,64px)] block max-h-[78svh] w-full object-cover" transition:name={kind === 'project' ? `project-image-${id}` : 'none'} src={cover} width="1600" height="1000" decoding="async" alt="" />
+    <div class="prose-vnj mx-auto mt-[clamp(32px,5vw,72px)]" lang={langAttr(bodyLang, locale)}>
+      <Content />
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  @media (hover: hover) {
+    a:hover > .arrow { transform: translateX(-3px) }
+  }
+</style>

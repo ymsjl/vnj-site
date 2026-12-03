@@ -1,0 +1,76 @@
+---
+import { useIntlayer } from 'astro-intlayer';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import { getServices, slugOf } from '../../../../lib/content';
+import { alternatesFor, langAttr, langParam, locales, path, type Locale } from '../../../../i18n/routing';
+
+export const getStaticPaths = async () =>
+  (
+    await Promise.all(
+      locales.map(async (locale) =>
+        (await getServices(locale)).map((service) => ({
+          params: { lang: langParam(locale), id: slugOf(service.id) },
+          props: { locale, id: slugOf(service.id) },
+        })),
+      ),
+    )
+  ).flat();
+
+const { locale, id } = Astro.props as { locale: Locale; id: string };
+const site = useIntlayer('site', locale);
+const services = await getServices(locale);
+const service = services.find((entry) => slugOf(entry.id) === id)!;
+const others = services.filter((entry) => entry !== service);
+const { title, subtitle, hero, sections } = service.data;
+// 业务正文中的空行分段，单个换行保留为行内换行。
+const split = (text: string) => text.split(/\n{2,}/);
+---
+
+<BaseLayout locale={locale} alternates={alternatesFor(`/service/${id}/`)} title={title} description={sections[0]?.paragraphs[0]?.split('\n')[0]} ogImage={hero}>
+  <section class="wrap pt-[clamp(40px,8vw,120px)]" aria-labelledby="service-title">
+    <p class="eyebrow mb-4 text-muted">{site.servicesTitle}</p>
+    <h1 id="service-title" class="text-[clamp(2.4rem,6vw,5.2rem)] font-semibold leading-[1.02] tracking-[-.05em]">{title}</h1>
+    {subtitle !== title && <p class="mt-4 text-lg text-muted">{subtitle}</p>}
+  </section>
+
+  <img class="mt-[clamp(40px,6vw,88px)] block aspect-[21/9] w-full object-cover max-sm:aspect-[4/3]" src={hero} width="1920" height="823" decoding="async" alt="" />
+
+  {
+    sections.map((section) => (
+      <section class="wrap py-[clamp(48px,8vw,120px)]" lang={langAttr(section.lang, locale)}>
+        <div class="grid gap-[clamp(20px,5vw,80px)] md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+          <h2 class="section-title whitespace-pre-line">{section.heading}</h2>
+          <div class="grid content-start gap-5 leading-[2] text-muted">
+            {section.paragraphs.flatMap(split).map((text) => <p class="whitespace-pre-line">{text}</p>)}
+          </div>
+        </div>
+        {section.image && <img class="mt-[clamp(32px,5vw,72px)] block aspect-[16/9] w-full object-cover" src={section.image} width="1600" height="900" loading="lazy" decoding="async" alt="" />}
+      </section>
+    ))
+  }
+
+  <section class="bg-panel py-[clamp(40px,6vw,88px)]" aria-labelledby="others-title">
+    <div class="wrap">
+      <h2 id="others-title" class="mb-4 font-semibold">{site.otherServices}</h2>
+      <ul class="grid gap-x-[clamp(16px,2vw,28px)] gap-y-4 sm:grid-cols-3">
+        {
+          others.map((entry) => (
+            <li>
+              <a class="other grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 py-2" href={path(`/service/${slugOf(entry.id)}/`, locale)}>
+                <img class="col-span-2 mb-3 aspect-[4/3] w-full object-cover" src={entry.data.card} width="824" height="618" loading="lazy" decoding="async" alt="" />
+                <h3 class="text-[clamp(1rem,1.5vw,1.2rem)] font-semibold leading-[1.3] tracking-[-.025em]">{entry.data.title}</h3>
+                <span class="arrow mt-1" aria-hidden="true">&nearr;</span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  @media (hover: hover) {
+    .other:hover { color: var(--color-accent) }
+  }
+</style>

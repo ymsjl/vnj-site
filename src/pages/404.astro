@@ -1,0 +1,18 @@
+---
+import { useIntlayer } from 'astro-intlayer';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { alternatesFor, defaultLocale, path } from '../i18n/routing';
+
+// 静态托管只有一个 404.html，使用默认语言并通过页头切换到其他语言首页。
+const locale = defaultLocale;
+const site = useIntlayer('site', locale);
+---
+
+<BaseLayout locale={locale} alternates={alternatesFor('/')} title={String(site.notFound.title)}>
+  <meta slot="head" name="robots" content="noindex" />
+  <section class="wrap grid min-h-[56svh] content-center gap-6 py-[clamp(56px,10vw,160px)]">
+    <h1 class="text-[clamp(2.2rem,5vw,4.4rem)] font-semibold leading-[1.1] tracking-[-.04em]">{site.notFound.title}</h1>
+    <p class="max-w-[36em] leading-[2] text-muted">{site.notFound.body}</p>
+    <a class="button justify-self-start bg-ink text-light" href={path('/', locale)}>{site.notFound.home} <span class="arrow" aria-hidden="true">&rarr;</span></a>
+  </section>
+</BaseLayout>

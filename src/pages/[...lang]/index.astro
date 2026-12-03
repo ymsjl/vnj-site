@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hero from '../../components/home/Hero.astro';
+import Businesses from '../../components/home/Businesses.astro';
+import Journal from '../../components/home/Journal.astro';
+import { alternatesFor, localeStaticPaths, type Locale } from '../../i18n/routing';
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props as { locale: Locale };
+---
+
+<BaseLayout locale={locale} alternates={alternatesFor('/')} overlayHeader>
+  <Hero locale={locale} />
+  <Businesses locale={locale} />
+  <Journal locale={locale} />
+</BaseLayout>

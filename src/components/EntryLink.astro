@@ -1,0 +1,49 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { formatDate, isoDate, langAttr, path, type Locale } from '../i18n/routing';
+import { slugOf } from '../lib/content';
+
+interface Props {
+  entry: CollectionEntry<'news'>;
+  locale: Locale;
+  /** card：方形大图在上；row：小缩略图在左。 */
+  variant: 'card' | 'row';
+}
+
+const { entry, locale, variant } = Astro.props;
+const { title, date, thumbnail, titleLang } = entry.data;
+---
+
+<a class:list={['entry-link', variant]} href={path(`/news/${slugOf(entry.id)}/`, locale)}>
+  <img src={thumbnail} width="380" height="380" loading="lazy" decoding="async" alt="" />
+  <h3 lang={langAttr(titleLang, locale)}>{title}</h3>
+  {variant === 'card' && <span class="arrow" aria-hidden="true">&nearr;</span>}
+  <time datetime={isoDate(date)}>{formatDate(date)}</time>
+</a>
+
+<style>
+  .entry-link { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 3px 12px; padding-block: 13px }
+  img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover }
+  h3 { font-size: clamp(1rem, 1.5vw, 1.2rem); font-weight: 600; line-height: 1.3; letter-spacing: -.025em }
+  time { grid-column: 1; color: var(--color-muted); font-size: .875rem; line-height: 1.5; font-variant-numeric: tabular-nums }
+  .arrow { grid-column: 2; margin-top: .24rem }
+
+  .card img { grid-column: 1 / -1; margin-bottom: 12px }
+  .card h3, .card .arrow { grid-row: 2 }
+  .card h3 { grid-column: 1 }
+  .card time { margin-top: 6px }
+
+  .row { grid-template-columns: 76px minmax(0, 1fr); grid-template-areas: "image date" "image title"; column-gap: 14px; padding-block: 18px }
+  .row img { grid-area: image; margin-top: 3px }
+  .row time { grid-area: date; grid-column: auto }
+  .row h3 { grid-area: title; font-size: .95rem; line-height: 1.65; letter-spacing: 0 }
+
+  @media (hover: hover) {
+    .entry-link:hover { color: var(--color-accent) }
+  }
+  @media (max-width: 670px) {
+    .entry-link { column-gap: 6px }
+    .card h3 { font-size: .95rem; line-height: 1.6; overflow-wrap: anywhere }
+    .row { column-gap: 14px }
+  }
+</style>

@@ -1,0 +1,33 @@
+---
+import { useIntlayer } from 'astro-intlayer';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import EntryLink from '../../../components/EntryLink.astro';
+import { getNews } from '../../../lib/content';
+import { alternatesFor, localeStaticPaths, path, type Locale } from '../../../i18n/routing';
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props as { locale: Locale };
+const site = useIntlayer('site', locale);
+const topics = (await getNews(locale)).filter((entry) => entry.data.kind === 'topic');
+---
+
+<BaseLayout locale={locale} alternates={alternatesFor('/news/')} title={String(site.topicsTitle)}>
+  <script slot="head" define:vars={{ projectsPath: path('/projects/', locale) }}>
+    if (window.location.hash === '#projects') {
+      window.location.replace(projectsPath + window.location.search);
+    }
+  </script>
+  <div class="wrap pt-[clamp(40px,8vw,120px)] pb-[clamp(28px,4vw,56px)]">
+    <h1 class="text-[clamp(2.4rem,6vw,5.2rem)] font-semibold leading-[1.02] tracking-[-.05em]">{site.topicsTitle}</h1>
+  </div>
+
+  <section id="topics" class="scroll-mt-6 bg-panel py-[clamp(40px,6vw,88px)]" aria-labelledby="topics-title">
+    <div class="wrap">
+      <h2 id="topics-title" class="section-title mb-4">{site.allTopics}</h2>
+      <ul class="grid gap-x-10 md:grid-cols-2">
+        {topics.map((entry) => <li><EntryLink entry={entry} locale={locale} variant="row" /></li>)}
+      </ul>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,64 @@
+---
+import { Font } from 'astro:assets';
+import { ClientRouter } from 'astro:transitions';
+import { useIntlayer } from 'astro-intlayer';
+import '../styles/global.css';
+import SiteHeader from '../components/SiteHeader.astro';
+import ContactBand from '../components/ContactBand.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import { defaultLocale, htmlLang, type Locale } from '../i18n/routing';
+
+interface Props {
+  locale: Locale;
+  /** 当前页面在各语言下的路径；只列出实际发布的语言版本。 */
+  alternates: Partial<Record<Locale, string>>;
+  title?: string;
+  description?: string;
+  /** 首页 Hero 上方的透明页头。 */
+  overlayHeader?: boolean;
+  ogImage?: string;
+  /** 联系页本身不需要底部的联系区块。 */
+  contactBand?: boolean;
+  projectTransitions?: boolean;
+}
+
+const { locale, alternates, title, description, overlayHeader = false, ogImage, contactBand = true, projectTransitions = false } = Astro.props;
+const site = useIntlayer('site', locale);
+const pageTitle = title ? `${title} | VNJ` : String(site.meta.title);
+const pageDescription = description ?? String(site.meta.description);
+const canonical = new URL(alternates[locale] ?? Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang={htmlLang[locale]}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={pageDescription} />
+    <link rel="canonical" href={canonical} />
+    {
+      Object.entries(alternates).map(([code, href]) => (
+        <link rel="alternate" hreflang={htmlLang[code as Locale]} href={new URL(href, Astro.site)} />
+      ))
+    }
+    {alternates[defaultLocale] && <link rel="alternate" hreflang="x-default" href={new URL(alternates[defaultLocale], Astro.site)} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={pageDescription} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <Font cssVariable="--font-schibsted" preload />
+    {projectTransitions && <ClientRouter fallback="none" />}
+    <slot name="head" />
+  </head>
+  <body id="top">
+    <a class="skip" href="#main">{site.skip}</a>
+    <SiteHeader locale={locale} alternates={alternates} overlay={overlayHeader} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    {contactBand && <ContactBand locale={locale} />}
+    <SiteFooter locale={locale} />
+  </body>
+</html>

@@ -1,0 +1,25 @@
+---
+import { useIntlayer } from 'astro-intlayer';
+import type { Locale } from '../i18n/routing';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const site = useIntlayer('site', locale);
+---
+
+<footer class="site-footer">
+  <div class="wrap">
+    <span>&copy; {new Date().getFullYear()} VNJ {site.brandSuffix}</span>
+    <a class="text-link" href="#top">{site.backToTop} <span class="arrow up" aria-hidden="true">&uarr;</span></a>
+  </div>
+</footer>
+
+<style>
+  .wrap { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0 16px; padding-block: 10px; font-size: .8rem; color: var(--color-muted) }
+  @media (hover: hover) {
+    a:hover > .up { transform: translateY(-3px) }
+  }
+</style>

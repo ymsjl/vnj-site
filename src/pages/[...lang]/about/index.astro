@@ -1,0 +1,76 @@
+---
+import { useIntlayer } from 'astro-intlayer';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getCompany } from '../../../lib/content';
+import { alternatesFor, langAttr, localeStaticPaths, type Locale } from '../../../i18n/routing';
+
+export const getStaticPaths = localeStaticPaths;
+
+const { locale } = Astro.props as { locale: Locale };
+const site = useIntlayer('site', locale);
+const { data, original, langOf } = await getCompany(locale);
+const { about } = data;
+const lang = (value: string, source: string) => langAttr(langOf(value, source), locale);
+const paragraphs = (text: string) => text.split(/\n{2,}/);
+---
+
+<BaseLayout locale={locale} alternates={alternatesFor('/about/')} title={String(site.nav.company)} description={about.intro.split('\n')[0]} ogImage={about.image}>
+  <section class="wrap pt-[clamp(40px,8vw,120px)]" aria-labelledby="about-title">
+    <p class="eyebrow mb-4 text-muted">{site.nav.company}</p>
+    <h1 id="about-title" class="heading max-w-[18em] text-[clamp(2.2rem,5.2vw,4.6rem)] font-semibold leading-[1.08] tracking-[-.045em]" lang={lang(about.title, original.about.title)}>
+      {about.title}
+    </h1>
+    <p class="mt-[clamp(24px,4vw,48px)] ml-auto max-w-[40em] whitespace-pre-line leading-[2] text-muted" lang={lang(about.intro, original.about.intro)}>{about.intro}</p>
+  </section>
+
+  <img class="mt-[clamp(40px,7vw,96px)] block aspect-[21/9] w-full object-cover max-sm:aspect-[4/3]" src={about.image} width="1920" height="823" decoding="async" alt="" />
+
+  <section class="wrap grid items-center gap-[clamp(28px,6vw,96px)] py-[clamp(56px,9vw,136px)] md:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]" aria-labelledby="message-title">
+    <img class="aspect-[4/5] w-full object-cover" src={about.message.image} width="824" height="1030" loading="lazy" decoding="async" alt="" />
+    <div>
+      <p class="eyebrow mb-4 text-muted">{site.about.message}</p>
+      <h2 id="message-title" class="section-title heading" lang={lang(about.message.title, original.about.message.title)}>{about.message.title}</h2>
+      <div class="mt-8 grid max-w-[36em] gap-5 leading-[2] text-muted" lang={lang(about.message.body, original.about.message.body)}>
+        {paragraphs(about.message.body).map((text) => <p class="whitespace-pre-line">{text}</p>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="bg-dark text-light" aria-labelledby="mission-title">
+    <div class="wrap grid gap-[clamp(24px,5vw,72px)] py-[clamp(56px,9vw,136px)] md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div>
+        <p class="eyebrow mb-4 text-[#b9cad6]">{site.about.mission}</p>
+        <h2 id="mission-title" class="heading text-[clamp(1.9rem,4vw,3.4rem)] font-semibold leading-[1.12] tracking-[-.04em]" lang={lang(about.mission.title, original.about.mission.title)}>
+          {about.mission.title}
+        </h2>
+      </div>
+      <p class="self-end whitespace-pre-line leading-[2.05] text-[#d3e2ec]" lang={lang(about.mission.body, original.about.mission.body)}>{about.mission.body}</p>
+    </div>
+  </section>
+
+  <section class="wrap py-[clamp(56px,9vw,136px)]" aria-labelledby="profile-title">
+    <div class="grid gap-[clamp(28px,5vw,72px)] lg:grid-cols-[minmax(0,.85fr)_minmax(0,1.15fr)]">
+      <div class="grid content-start gap-4">
+        <h2 id="profile-title" class="section-title">{site.about.profile}</h2>
+        <div class="mt-4 grid grid-cols-[1.2fr_.8fr] items-end gap-3 max-lg:hidden">
+          {about.profileImages.map((src, index) => <img class:list={['w-full object-cover', index ? 'aspect-[3/4]' : 'aspect-[4/5]']} src={src} width="600" height="750" loading="lazy" decoding="async" alt="" />)}
+        </div>
+      </div>
+      <dl class="grid gap-2">
+        {
+          about.profile.map((row, index) => (
+            <div class="grid gap-x-8 gap-y-1 bg-panel px-[clamp(16px,2.4vw,28px)] py-4 sm:grid-cols-[9.5em_minmax(0,1fr)]">
+              <dt class="text-sm font-semibold" lang={lang(row.label, original.about.profile[index]?.label ?? '')}>{row.label}</dt>
+              <dd class="whitespace-pre-line text-[.95rem] leading-[1.85] text-muted" lang={lang(row.value, original.about.profile[index]?.value ?? '')}>{row.value}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .heading { white-space: pre-line }
+  .heading:lang(ja), .heading:lang(zh-Hant) { letter-spacing: -.01em; line-height: 1.3 }
+</style>

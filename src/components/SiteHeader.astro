@@ -1,0 +1,109 @@
+---
+import { useIntlayer } from 'astro-intlayer';
+import { locales, localeName, htmlLang, path, type Locale } from '../i18n/routing';
+
+interface Props {
+  locale: Locale;
+  alternates: Partial<Record<Locale, string>>;
+  overlay?: boolean;
+}
+
+const { locale, alternates, overlay = false } = Astro.props;
+const site = useIntlayer('site', locale);
+const short: Record<Locale, string> = { ja: 'JA', en: 'EN', zh: '中文' };
+const links = [
+  { href: path('/about/', locale), label: site.nav.company },
+  { href: `${path('/', locale)}#service`, label: site.nav.businesses },
+  { href: path('/projects/', locale), label: site.nav.projects },
+  { href: path('/news/', locale), label: site.nav.news },
+  { href: path('/contact/', locale), label: site.nav.contact, desktopOnly: true },
+];
+---
+
+<header class:list={['site-header', { overlay }]}>
+  <div class="wrap bar">
+    <a class="brand" href={path('/', locale)}><strong>VNJ</strong><span>{site.brandSuffix}</span></a>
+    <nav class="primary" aria-label={String(site.primaryNav)}>
+      {links.map((link) => <a class:list={{ 'desktop-only': link.desktopOnly }} href={link.href}>{link.label}</a>)}
+    </nav>
+    <nav class="languages" aria-label={String(site.languageNav)}>
+      {
+        locales.map((code) =>
+          code === locale ? (
+            <span aria-current="true" title={localeName[code]}>{short[code]}</span>
+          ) : alternates[code] ? (
+            <a href={alternates[code]} hreflang={htmlLang[code]} lang={htmlLang[code]} title={localeName[code]}>
+              {short[code]}
+            </a>
+          ) : null,
+        )
+      }
+    </nav>
+  </div>
+</header>
+
+<script>
+  const header = document.querySelector('.site-header');
+
+  if (header) {
+    const updateHeader = () => {
+      header.classList.toggle('is-scrolled', window.scrollY > 8);
+    };
+
+    updateHeader();
+    window.addEventListener('scroll', updateHeader, { passive: true });
+  }
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    background: transparent;
+  }
+  .site-header.overlay { position: absolute; inset: 0 0 auto }
+  .site-header.is-scrolled {
+    position: fixed;
+    inset: 0 0 auto;
+    background: color-mix(in srgb, var(--color-paper) 82%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 8%, transparent);
+    backdrop-filter: blur(16px) saturate(140%);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+  }
+  .bar {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: "brand nav lang";
+    align-items: center;
+    min-height: 72px;
+    gap: 12px 26px;
+  }
+  .brand { grid-area: brand; display: inline-flex; gap: 8px; align-items: baseline; font-size: .82rem; font-weight: 500 }
+  .brand strong { font-size: 1.8rem; font-weight: 700; line-height: 1; letter-spacing: -.075em }
+  .primary { grid-area: nav; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 clamp(12px, 3vw, 38px) }
+  .languages { grid-area: lang; display: flex; gap: 0 12px }
+  nav a, nav span { display: inline-flex; align-items: center; min-height: 44px; font-size: .875rem; font-weight: 600 }
+  .languages a, .languages span { font-size: .8rem }
+  .languages a { color: var(--color-muted) }
+  .languages span { color: var(--color-ink) }
+
+  @media (hover: hover) {
+    nav a:hover, .languages a:hover { color: var(--color-accent) }
+  }
+  @media (max-width: 670px) {
+    .bar {
+      grid-template-columns: 1fr auto;
+      grid-template-areas: "brand lang" "nav nav";
+      min-height: 92px;
+      gap: 0 12px;
+      padding-top: 12px;
+    }
+    .brand { min-height: 34px }
+    .languages a, .languages span { min-height: 34px }
+    .primary { justify-content: space-between; gap: 0 8px }
+    .primary a { font-size: .81rem }
+    /* 每页底部都有联系区块，手机端把位置留给另外四项。 */
+    .desktop-only { display: none !important }
+  }
+</style>
