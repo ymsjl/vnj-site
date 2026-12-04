@@ -24,7 +24,7 @@ const siteContent = {
       company: t({ ja: '会社概要', en: 'Company', zh: '公司簡介' }),
       businesses: t({ ja: '事業内容', en: 'Businesses', zh: '事業內容' }),
       projects: t({ ja: 'プロジェクト', en: 'Projects', zh: '專案' }),
-      news: t({ ja: 'トピックス', en: 'Topics', zh: '最新消息' }),
+      news: t({ ja: 'トピックス', en: 'News', zh: '最新消息' }),
       contact: t({ ja: 'お問い合わせ', en: 'Contact', zh: '聯絡我們' }),
     },
     hero: {
@@ -43,14 +43,12 @@ const siteContent = {
     topicsTitle: t({ ja: 'トピックス', en: 'Topics', zh: '最新消息' }),
     viewArchive: t({ ja: '一覧を見る', en: 'View archive', zh: '查看全部' }),
     allTopics: t({ ja: 'トピックス一覧', en: 'All topics', zh: '全部消息' }),
+    archiveTitle: t({ ja: 'プロジェクト・トピックス', en: 'Projects & Topics', zh: '專案與最新消息' }),
     kind: {
       project: t({ ja: 'プロジェクト', en: 'Project', zh: '專案' }),
       topic: t({ ja: 'トピックス', en: 'Topic', zh: '消息' }),
     },
-    backToArchive: {
-      project: t({ ja: 'プロジェクト一覧へ戻る', en: 'Back to projects', zh: '返回專案列表' }),
-      topic: t({ ja: 'トピックス一覧へ戻る', en: 'Back to topics', zh: '返回消息列表' }),
-    },
+    backToArchive: t({ ja: '一覧へ戻る', en: 'Back to archive', zh: '返回列表' }),
     otherServices: t({ ja: 'その他の事業', en: 'Other businesses', zh: '其他事業' }),
     about: {
       message: t({ ja: 'メッセージ', en: 'Message', zh: '企業訊息' }),

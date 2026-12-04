@@ -1,0 +1,476 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { useIntlayer } from 'astro-intlayer';
+import map from '../../assets/map/osaka-central-wards.json';
+import { langAttr, path, type Locale } from '../../i18n/routing';
+import { projectLocation, slugOf } from '../../lib/content';
+import { matchesOsakaWard } from '../../lib/project-map';
+
+interface Props {
+  projects: CollectionEntry<'news'>[];
+  locale: Locale;
+}
+
+interface ListedProject {
+  entry: CollectionEntry<'news'>;
+  location: string;
+}
+
+type Ward = (typeof map.wards)[number];
+interface WardGroup {
+  ward: Ward;
+  projects: ListedProject[];
+}
+interface ProjectGroup {
+  ward: Ward | null;
+  projects: ListedProject[];
+}
+
+const { projects, locale } = Astro.props;
+const site = useIntlayer('site', locale);
+const wardGroups: WardGroup[] = map.wards.map((ward) => ({ ward, projects: [] }));
+const otherProjects: ListedProject[] = [];
+
+for (const entry of projects) {
+  const location = projectLocation(entry);
+  const group = wardGroups.find(({ ward }) => matchesOsakaWard(location, ward));
+  (group ? group.projects : otherProjects).push({ entry, location });
+}
+
+const groups: ProjectGroup[] = wardGroups.filter((group) => group.projects.length > 0);
+if (otherProjects.length > 0) groups.push({ ward: null, projects: otherProjects });
+const countLabel = (count: number) => String(count).padStart(2, '0');
+const [, , mapWidth, mapHeight] = map.viewBox.split(/\s+/).map(Number);
+---
+
+<div class="project-map">
+  <div class="map-stage">
+  <div class="map-panel">
+    <div class="map-heading" lang="en">
+      <span>OSAKA</span>
+      <span>PROJECT AREAS</span>
+    </div>
+    <div class="map-canvas" style={`--map-ratio: ${mapWidth / mapHeight}`}>
+    <svg viewBox={map.viewBox} aria-hidden="true" focusable="false">
+      {
+        wardGroups.map(({ ward, projects }) => (
+          <path
+            class:list={['district', { 'district-active': projects.length > 0 }]}
+            data-map-ward={ward.code}
+            d={ward.path}
+            fill-rule="evenodd"
+          />
+        ))
+      }
+      {
+        wardGroups.map(({ ward, projects }) => projects.length > 0 && ward.clearance >= 45 && (
+          <g class="map-label" data-map-label={ward.code} transform={`translate(${ward.label[0]} ${ward.label[1]})`}>
+            <circle r="30" />
+            <text class="map-count" text-anchor="middle" dominant-baseline="central">{countLabel(projects.length)}</text>
+            {
+              ward.clearance >= 60 && ward.label[0] >= 100 && ward.label[0] <= 755 && ward.label[1] <= 630 &&
+              <text class="map-name" y="62" text-anchor="middle">{ward[locale]}</text>
+            }
+          </g>
+        ))
+      }
+    </svg>
+    <figure class="feature" data-feature hidden>
+      <img class="feature-image" data-feature-image alt="" decoding="async" />
+      <figcaption class="feature-caption">
+        <span class="feature-title" data-feature-title aria-live="polite"></span>
+        <span class="feature-location" data-feature-location></span>
+        <a class="feature-link" data-feature-link href="">{site.projectMap.viewProject} <span aria-hidden="true">&nearr;</span></a>
+      </figcaption>
+      <button type="button" class="feature-close" data-feature-close aria-label={String(site.projectMap.closePreview)}>
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </figure>
+    </div>
+    <p class="map-note">{site.projectMap.note}</p>
+    <p class="map-credit">
+      <a href={map.source}>{site.projectMap.credit}</a>
+      {' / '}
+      <a href={map.license}>CC BY-SA 4.0</a>
+    </p>
+  </div>
+
+  <div class="directory">
+    <div class="areas">
+    {
+      groups.map((group) => {
+        const areaId = `project-area-${group.ward?.code ?? 'other'}`;
+        return (
+          <section id={areaId} class="area" data-map-area={group.ward?.code ?? 'other'} aria-labelledby={`${areaId}-title`}>
+            <div class="area-heading">
+              <h3 id={`${areaId}-title`}>{group.ward ? group.ward[locale] : site.projectMap.other}</h3>
+              <span aria-hidden="true">{countLabel(group.projects.length)}</span>
+            </div>
+            <ul>
+              {
+                group.projects.map(({ entry, location }) => (
+                  <li>
+                    <div class="project-link">
+                      <span class="project-frame">
+                        <img
+                          src={entry.data.cover}
+                          width="840"
+                          height="630"
+                          loading="lazy"
+                          decoding="async"
+                          alt=""
+                          transition:name={`project-image-${slugOf(entry.id)}`}
+                        />
+                      </span>
+                      <span class="project-text">
+                        <span class="project-title" lang={langAttr(entry.data.titleLang, locale)}>{entry.data.title}</span>
+                        {location && <span class="project-location" lang={langAttr(entry.data.bodyLang, locale)}>{location}</span>}
+                      </span>
+                    </div>
+                  </li>
+                ))
+              }
+            </ul>
+          </section>
+        );
+      })
+    }
+  </div>
+  </div>
+  </div>
+</div>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector('.project-map');
+    if (!root) return;
+    const stage = root.querySelector('.map-stage');
+    const areas = Array.from(root.querySelectorAll('[data-map-area]'));
+    const wards = Array.from(root.querySelectorAll('[data-map-ward]'));
+    const labels = Array.from(root.querySelectorAll('[data-map-label]'));
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    let step = 0;
+    let top = 0;
+    let frame = 0;
+    let active = -1;
+
+    const activate = (index) => {
+      if (index === active) return;
+      active = index;
+      const code = areas[index].dataset.mapArea;
+      areas.forEach((area, position) => {
+        const selected = position === index;
+        area.inert = !selected;
+        area.setAttribute('aria-hidden', String(!selected));
+        area.classList.toggle('area-active', selected);
+      });
+      wards.forEach((ward) => ward.classList.toggle('district-active', ward.dataset.mapWard === code));
+      labels.forEach((label) => label.classList.toggle('label-active', label.dataset.mapLabel === code));
+    };
+    const update = () => {
+      frame = 0;
+      if (!root.classList.contains('scroll-enabled')) return;
+      const progress = Math.max(0, top - root.getBoundingClientRect().top);
+      activate(Math.min(areas.length - 1, Math.floor(progress / step)));
+    };
+    const schedule = () => {
+      if (root.classList.contains('scroll-enabled') && !frame) frame = requestAnimationFrame(update);
+    };
+    const reset = (removeHeight = true) => {
+      root.classList.remove('scroll-enabled');
+      if (removeHeight) root.style.removeProperty('height');
+      active = -1;
+      areas.forEach((area) => {
+        area.inert = false;
+        area.removeAttribute('aria-hidden');
+        area.classList.remove('area-active');
+      });
+      wards.forEach((ward) => ward.classList.toggle('district-active', areas.some((area) => area.dataset.mapArea === ward.dataset.mapWard)));
+      labels.forEach((label) => label.classList.remove('label-active'));
+    };
+    const configure = () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      reset(false);
+      if (innerWidth <= 800 || motion.matches || areas.length < 2) {
+        reset();
+        return;
+      }
+      top = (document.querySelector('.site-header')?.getBoundingClientRect().height ?? 0) + 20;
+      const available = innerHeight - top - 24;
+      root.style.setProperty('--stage-top', `${top}px`);
+      root.style.setProperty('--stage-height', `${available}px`);
+      root.classList.add('scroll-enabled');
+      // 小屏、放大文字或内容过多时保留普通文档流，不能裁掉项目。
+      if (available < 400 || stage.scrollHeight > available + 1) {
+        reset();
+        return;
+      }
+      step = Math.max(400, available);
+      root.style.height = `${available + step * areas.length}px`;
+      update();
+    };
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', configure);
+    motion.addEventListener('change', configure);
+    document.fonts.ready.then(configure);
+    configure();
+  })();
+</script>
+
+<script is:inline>
+  (() => {
+    const root = document.querySelector('.project-map');
+    const canvas = root?.querySelector('.map-canvas');
+    const feature = root?.querySelector('[data-feature]');
+    if (!canvas || !feature) return;
+    const image = feature.querySelector('[data-feature-image]');
+    const title = feature.querySelector('[data-feature-title]');
+    const location = feature.querySelector('[data-feature-location]');
+    const detail = feature.querySelector('[data-feature-link]');
+    const close = feature.querySelector('[data-feature-close]');
+    const easing = 'cubic-bezier(.16, 1, .3, 1)';
+    const duration = 720;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    let current = null;
+    let frame = 0;
+
+    const enabled = () => root.classList.contains('scroll-enabled');
+    const inView = (rect) => rect.top >= 0 && rect.bottom <= innerHeight;
+    const behavior = () => (reduced.matches ? 'instant' : 'smooth');
+    const thumbOf = (link) => link.querySelector('.project-frame');
+    const relative = (rect, base) => ({
+      left: `${rect.left - base.left}px`, top: `${rect.top - base.top}px`,
+      width: `${rect.width}px`, height: `${rect.height}px`,
+    });
+    // 地图按 viewBox 比例居中绘制，直接用几何关系算出缩到右下角所需的位移与缩放。
+    const placeMini = () => {
+      const { width, height } = canvas.getBoundingClientRect();
+      const ratio = parseFloat(getComputedStyle(canvas).getPropertyValue('--map-ratio')) || 1;
+      const mapWidth = Math.min(width, height * ratio);
+      const mapHeight = mapWidth / ratio;
+      const gap = Math.max(12, Math.min(20, width * .025));
+      const mini = Math.min(width * .34, 240, (height * .42) * ratio);
+      const scale = mini / mapWidth;
+      canvas.style.setProperty('--mini-scale', String(scale));
+      canvas.style.setProperty('--mini-x', `${width - gap - mini - (width - mapWidth) / 2}px`);
+      canvas.style.setProperty('--mini-y', `${height - gap - mapHeight * scale - (height - mapHeight) / 2}px`);
+      canvas.style.setProperty('--mini-width', `${mini}px`);
+      canvas.style.setProperty('--mini-gap', `${gap}px`);
+    };
+    const finish = () => {
+      feature.hidden = true;
+      feature.getAnimations().forEach((animation) => animation.cancel());
+      image.removeAttribute('src');
+    };
+    const hide = (restoreFocus = false) => {
+      if (!current) return;
+      const link = current;
+      current = null;
+      link.removeAttribute('aria-current');
+      canvas.classList.remove('is-featured');
+      feature.getAnimations().forEach((animation) => animation.cancel());
+      if (restoreFocus) {
+        // 窄屏下地图在列表上方，关闭后回到原项目所在位置。
+        if (!enabled() && !inView(thumbOf(link).getBoundingClientRect())) link.scrollIntoView({ block: 'center', behavior: behavior() });
+        link.focus({ preventScroll: true });
+      }
+      if (reduced.matches) {
+        finish();
+        return;
+      }
+      const visible = !enabled() || link.closest('.area')?.classList.contains('area-active');
+      const animation = visible
+        ? feature.animate([
+          relative(canvas.getBoundingClientRect(), canvas.getBoundingClientRect()),
+          relative(thumbOf(link).getBoundingClientRect(), canvas.getBoundingClientRect()),
+        ], { duration: duration * .85, easing, fill: 'forwards' })
+        : feature.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, easing: 'ease', fill: 'forwards' });
+      animation.finished.then(() => { if (!current) finish(); }, () => {});
+    };
+    const show = (link, fromKeyboard) => {
+      if (current === link) return;
+      current?.removeAttribute('aria-current');
+      current = link;
+      link.setAttribute('aria-current', 'true');
+      const source = link.querySelector('img');
+      const titleNode = link.querySelector('.project-title');
+      const locationNode = link.querySelector('.project-location');
+      image.src = source.currentSrc || source.src;
+      title.textContent = titleNode?.textContent ?? '';
+      title.lang = titleNode?.lang ?? '';
+      location.textContent = locationNode?.textContent ?? '';
+      location.lang = locationNode?.lang ?? '';
+      location.hidden = !locationNode;
+      detail.href = link.href;
+      placeMini();
+      feature.getAnimations().forEach((animation) => animation.cancel());
+      feature.hidden = false;
+      const base = canvas.getBoundingClientRect();
+      if (!reduced.matches) {
+        feature.animate([relative(thumbOf(link).getBoundingClientRect(), base), relative(base, base)], { duration, easing });
+        feature.querySelectorAll('.feature-caption, .feature-close').forEach((node, index) => node.animate(
+          [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
+          { duration: 420, delay: duration * .55 + index * 60, easing, fill: 'backwards' },
+        ));
+      }
+      canvas.classList.add('is-featured');
+      // 非固定布局（窄屏等）下地图可能不在视口内，滚动过去让大图可见。
+      if (!enabled() && !inView(base)) canvas.scrollIntoView({ block: 'center', behavior: behavior() });
+      if (fromKeyboard) close.focus({ preventScroll: true });
+    };
+
+    root.querySelectorAll('.project-link').forEach((link) => link.addEventListener('click', (event) => {
+      if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      show(link, event.detail === 0);
+    }));
+    close.addEventListener('click', () => hide(true));
+    addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && current) hide(true);
+    });
+    // 滚动切换到其他行政区时，当前大图已不对应可见项目，收起并恢复地图。
+    addEventListener('scroll', () => {
+      if (!current || frame || !enabled()) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (current && enabled() && !current.closest('.area')?.classList.contains('area-active')) hide();
+      });
+    }, { passive: true });
+    addEventListener('resize', () => {
+      if (current) placeMini();
+    });
+  })();
+</script>
+
+<style>
+  .project-map { overflow-anchor: none }
+  .map-stage { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(32px, 5vw, 72px); align-items: start }
+  .scroll-enabled .map-stage { position: sticky; top: var(--stage-top); height: var(--stage-height); align-items: stretch }
+  .scroll-enabled .map-panel { display: flex; flex-direction: column; padding: 0; min-height: 0 }
+  .map-canvas { position: relative }
+  .scroll-enabled .map-canvas { flex: 1; min-height: 0; display: grid; place-items: center; container-type: size }
+  .scroll-enabled .map-canvas svg { width: min(100cqw, 100cqh * var(--map-ratio)); height: auto }
+  .map-canvas svg {
+    position: relative;
+    z-index: 2;
+    transform-origin: 0 0;
+    transition: transform 720ms cubic-bezier(.16, 1, .3, 1);
+  }
+  .is-featured svg { transform: translate(var(--mini-x), var(--mini-y)) scale(var(--mini-scale)) }
+  .feature { position: absolute; inset: 0; z-index: 1; margin: 0; overflow: hidden; background: var(--color-panel) }
+  .feature[hidden] { display: none }
+  .feature-image { display: block; width: 100%; height: 100%; object-fit: cover }
+  .feature::after {
+    content: "";
+    position: absolute;
+    inset: 45% 0 0;
+    background: linear-gradient(to top, rgb(20 38 52 / .72), transparent);
+    pointer-events: none;
+  }
+  .feature-caption {
+    position: absolute;
+    left: var(--mini-gap, 16px);
+    bottom: var(--mini-gap, 16px);
+    z-index: 1;
+    display: grid;
+    gap: 4px;
+    max-width: calc(100% - var(--mini-width, 30%) - var(--mini-gap, 16px) * 3);
+    color: var(--color-light);
+  }
+  .feature-title { font-size: clamp(1rem, 1.6vw, 1.35rem); font-weight: 600; line-height: 1.3; overflow-wrap: anywhere }
+  .feature-location { font-size: .75rem; opacity: .82; overflow-wrap: anywhere }
+  .feature-link {
+    justify-self: start;
+    margin-top: 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid currentColor;
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+  }
+  .feature-close {
+    position: absolute;
+    top: var(--mini-gap, 16px);
+    right: var(--mini-gap, 16px);
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--color-light);
+    color: var(--color-ink);
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 200ms ease, color 200ms ease, transform 200ms ease;
+  }
+  .feature-close:active { transform: scale(.94) }
+  .project-link[aria-current="true"] { color: var(--color-accent); box-shadow: inset 0 0 0 1px var(--color-accent) }
+  @media (hover: hover) {
+    .feature-close:hover { background: var(--color-accent); color: var(--color-light) }
+    .feature-link:hover { opacity: .8 }
+  }
+  .scroll-enabled .directory { display: flex; flex-direction: column; min-width: 0 }
+  .scroll-enabled .areas { display: grid }
+  .scroll-enabled .area { grid-area: 1 / 1; visibility: hidden; pointer-events: none }
+  .scroll-enabled .area-active { visibility: visible; pointer-events: auto }
+  .scroll-enabled .area + .area { margin-top: 0; border-top: 0 }
+  .scroll-enabled .map-label { opacity: 0 }
+  .scroll-enabled .label-active { opacity: 1 }
+  .district { transition: fill 240ms ease }
+  .map-label { transition: opacity 240ms ease }
+  .map-panel { padding: clamp(18px, 2.5vw, 32px) }
+  .map-heading, .area-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 16px }
+  .map-heading { margin-bottom: 20px; font-size: .72rem; font-weight: 600; letter-spacing: .08em }
+  .map-heading span:last-child { color: var(--color-muted) }
+  svg { display: block; width: 100%; height: auto; overflow: hidden }
+  .district { fill: transparent; stroke: var(--color-panel); stroke-width: 2; stroke-linejoin: round }
+  .district-active { fill: color-mix(in srgb, var(--color-accent) 24%, var(--color-paper)) }
+  .map-label circle { fill: var(--color-accent) }
+  .map-count { fill: var(--color-light); font-size: 30px; font-weight: 600 }
+  .map-name { fill: var(--color-ink); font-size: 24px; font-weight: 600; letter-spacing: .01em }
+  .map-note { margin-top: 20px; font-size: .8rem; line-height: 1.6 }
+  .map-credit { margin-top: 8px; color: var(--color-muted); font-size: .68rem; line-height: 1.5 }
+  .map-credit a { text-decoration: underline; text-underline-offset: 2px }
+  .area-heading span { font-variant-numeric: tabular-nums }
+  .area { padding-top: 18px }
+  .area + .area { margin-top: 18px; border-top: 1px solid color-mix(in srgb, var(--color-ink) 24%, transparent) }
+  .area-heading { margin-bottom: 5px }
+  .area-heading h3 { font-size: 1rem; font-weight: 600; line-height: 1.4 }
+  .area-heading span { color: var(--color-muted); font-size: .75rem }
+  .area ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px }
+  .project-link {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto 1fr;
+    gap: 9px 8px;
+    align-content: start;
+    height: 100%;
+    padding: 8px;
+    background: var(--color-panel);
+  }
+  .project-frame { grid-column: 1 / -1; display: block; width: 100%; overflow: hidden; background: var(--color-paper) }
+  .project-frame img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 700ms var(--ease) }
+  .project-text { display: grid; gap: 3px; min-width: 0 }
+  .project-title { font-size: .82rem; line-height: 1.35; overflow-wrap: anywhere }
+  .project-location { color: var(--color-muted); font-size: .68rem; line-height: 1.4; overflow-wrap: anywhere }
+  .project-link .arrow { margin-top: .15em }
+  @media (hover: hover) {
+    .project-link:hover { color: var(--color-accent) }
+    .project-link:hover .project-frame img { transform: scale(1.03) }
+  }
+  @media (max-width: 800px) {
+    .map-stage { grid-template-columns: minmax(0, 1fr); gap: 28px }
+  }
+  @media (max-width: 670px) {
+    .map-name { font-size: 30px }
+    .area ul { grid-template-columns: minmax(0, 1fr) }
+    .project-title { font-size: .9rem }
+    .project-location { font-size: .75rem }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .project-frame img, .district, .map-label, .map-canvas svg { transition: none }
+  }
+</style>

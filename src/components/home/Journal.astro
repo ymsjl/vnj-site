@@ -19,14 +19,14 @@ const topics = news.filter((entry) => entry.data.kind === 'topic').slice(0, 5);
   <section class="projects" id="projects" aria-labelledby="projects-title">
     <div class="section-head">
       <h2 id="projects-title" class="section-title">{site.projectsTitle}</h2>
-      <a class="text-link" href={path('/projects/', locale)}>{site.viewArchive} <span class="arrow" aria-hidden="true">&nearr;</span></a>
+      <a class="text-link" href={`${path('/news/', locale)}#projects`}>{site.viewArchive} <span class="arrow" aria-hidden="true">&nearr;</span></a>
     </div>
     <ul>{projects.map((entry) => <li><EntryLink entry={entry} locale={locale} variant="card" /></li>)}</ul>
   </section>
   <section id="topics" class="news" aria-labelledby="news-title">
     <div class="section-head">
       <h2 id="news-title" class="section-title">{site.topicsTitle}</h2>
-      <a class="text-link" href={path('/news/', locale)}>{site.allTopics} <span class="arrow" aria-hidden="true">&nearr;</span></a>
+      <a class="text-link" href={`${path('/news/', locale)}#topics`}>{site.allTopics} <span class="arrow" aria-hidden="true">&nearr;</span></a>
     </div>
     <ul>{topics.map((entry) => <li><EntryLink entry={entry} locale={locale} variant="row" /></li>)}</ul>
   </section>

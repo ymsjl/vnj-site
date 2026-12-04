@@ -19,9 +19,9 @@ const { projects, locale } = Astro.props;
         <li>
           <a class="project" href={path(`/news/${slugOf(entry.id)}/`, locale)}>
             <span class="frame">
-              <img class="project-cover" transition:name={`project-image-${slugOf(entry.id)}`} src={entry.data.cover} width="840" height="630" loading={index < 4 ? 'eager' : 'lazy'} decoding="async" alt="" />
+              <img src={entry.data.cover} width="840" height="630" loading={index < 4 ? 'eager' : 'lazy'} decoding="async" alt="" />
             </span>
-            <h2 lang={langAttr(entry.data.titleLang, locale)}>{entry.data.title}</h2>
+            <h3 lang={langAttr(entry.data.titleLang, locale)}>{entry.data.title}</h3>
             {location && <p lang={langAttr(entry.data.bodyLang, locale)}>{location}</p>}
           </a>
         </li>
@@ -30,42 +30,25 @@ const { projects, locale } = Astro.props;
   }
 </ul>
 
-<script>
-  import { TransitionBeforeSwapEvent } from 'astro:transitions/client';
-
-  document.addEventListener('astro:before-swap', (event) => {
-    if (!(event instanceof TransitionBeforeSwapEvent)) return;
-    const cover = event.newDocument.querySelector<HTMLImageElement>('article > img.project-cover');
-    if (!cover) return;
-    const source = Array.from(document.querySelectorAll<HTMLImageElement>('img.project-cover'))
-      .find((image) => image.src === cover.src);
-    if (source?.naturalWidth && source.naturalHeight) {
-      // 沿用真实比例，避免新页面图片解码时改变过渡终点。
-      cover.width = source.naturalWidth;
-      cover.height = source.naturalHeight;
-    }
-  });
-</script>
-
 <style>
   .gallery { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(36px, 4vw, 56px) clamp(14px, 1.6vw, 24px) }
 
   .project { display: grid; gap: 6px }
   .frame { display: block; margin-bottom: 10px; overflow: hidden; background: var(--color-panel) }
   .frame img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover; transition: transform 700ms var(--ease) }
-  h2 { font-size: clamp(1rem, 1.3vw, 1.12rem); font-weight: 600; line-height: 1.4; letter-spacing: -.02em; overflow-wrap: anywhere }
+  h3 { font-size: clamp(1rem, 1.3vw, 1.12rem); font-weight: 600; line-height: 1.4; letter-spacing: -.02em; overflow-wrap: anywhere }
   p { color: var(--color-muted); font-size: .875rem; line-height: 1.6 }
 
   @media (hover: hover) {
     .project:hover .frame img { transform: scale(1.03) }
-    .project:hover h2 { color: var(--color-accent) }
+    .project:hover h3 { color: var(--color-accent) }
   }
   @media (max-width: 1023px) {
     .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   }
   @media (max-width: 670px) {
     .gallery { row-gap: 28px }
-    h2 { font-size: .95rem }
+    h3 { font-size: .95rem }
     p { font-size: .8rem }
   }
   @media (prefers-reduced-motion: reduce) {

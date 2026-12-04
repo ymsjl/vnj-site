@@ -14,8 +14,8 @@ const short: Record<Locale, string> = { ja: 'JA', en: 'EN', zh: '中文' };
 const links = [
   { href: path('/about/', locale), label: site.nav.company },
   { href: `${path('/', locale)}#service`, label: site.nav.businesses },
-  { href: path('/projects/', locale), label: site.nav.projects },
-  { href: path('/news/', locale), label: site.nav.news },
+  { href: `${path('/news/', locale)}#projects`, label: site.nav.projects },
+  { href: `${path('/news/', locale)}#topics`, label: site.nav.news },
   { href: path('/contact/', locale), label: site.nav.contact, desktopOnly: true },
 ];
 ---
@@ -42,35 +42,9 @@ const links = [
   </div>
 </header>
 
-<script>
-  const header = document.querySelector('.site-header');
-
-  if (header) {
-    const updateHeader = () => {
-      header.classList.toggle('is-scrolled', window.scrollY > 8);
-    };
-
-    updateHeader();
-    window.addEventListener('scroll', updateHeader, { passive: true });
-  }
-</script>
-
 <style>
-  .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 4;
-    background: transparent;
-  }
+  .site-header { position: relative; z-index: 4 }
   .site-header.overlay { position: absolute; inset: 0 0 auto }
-  .site-header.is-scrolled {
-    position: fixed;
-    inset: 0 0 auto;
-    background: color-mix(in srgb, var(--color-paper) 82%, transparent);
-    border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 8%, transparent);
-    backdrop-filter: blur(16px) saturate(140%);
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
-  }
   .bar {
     display: grid;
     grid-template-columns: auto 1fr auto;

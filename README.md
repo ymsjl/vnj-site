@@ -13,10 +13,20 @@
 | `pnpm run build` | 生成静态站点到 `dist/` |
 | `pnpm run preview` | 预览构建结果 |
 | `pnpm run check` | Astro 与 TypeScript 类型检查 |
-| `pnpm run test:routes` | 构建并验证三语项目与动态页面的路由 |
 | `pnpm run content:import` | 从现官网 www.vnj.jp 重新抓取三语内容（会覆盖 `src/content/` 下的 news、services、company） |
 
-> 如果开发服务运行时构建提示 Intlayer 生成文件缺失，可停止开发服务后重新构建。
+## Cloudflare Workers 部署
+
+项目输出静态文件，无需 Cloudflare SSR 适配器。`wrangler.jsonc` 将 `dist/` 配置为静态资源目录，并使用站点的 `404.html` 处理不存在的页面。
+
+- 根目录：仓库根目录（控制台中为 `/`）。
+- 构建命令：`pnpm run build`。
+- 部署命令：`npx wrangler deploy`。
+- `wrangler.jsonc` 中的 `name` 必须与 Cloudflare 控制台中关联的 Worker 名称一致；默认填写 `vnj-site`，不是构建令牌名称。
+- `package.json` 的 `packageManager` 固定为 `pnpm@12.4.2`，Cloudflare Workers Builds 会据此选择版本。若控制台设置了 `PNPM_VERSION`，请保持一致。
+- Node.js 由 `.nvmrc` 指定为 24；静态页面构建无需额外环境变量，联系表单仍需按下文配置。
+
+若安装阶段报 `packages field missing or empty`，先检查日志中的 pnpm 版本。不要只更改构建命令：自动执行的 `pnpm install --frozen-lockfile` 发生在构建命令之前。仓库使用 pnpm 12 的构建脚本许可配置，不应沿用平台默认的 pnpm 9。
 
 ## 目录
 
@@ -40,9 +50,8 @@ src/
     [...lang]/index.astro              首页
     [...lang]/about/index.astro        关于我们
     [...lang]/service/[id]/index.astro 业务详情模板
-    [...lang]/projects/index.astro     项目画廊
-    [...lang]/news/index.astro         动态列表
-    [...lang]/news/[id]/index.astro    项目与动态详情（渲染 Markdown）
+    [...lang]/news/index.astro         项目与动态列表
+    [...lang]/news/[id]/index.astro    详情（渲染 Markdown）
     [...lang]/contact/index.astro      联系表单
     404.astro
   styles/global.css          设计令牌（颜色、字体）和共用组件类
@@ -76,11 +85,7 @@ bodyLang: "ja"
 
 某种语言缺少该篇文件时，该语言不会生成对应页面，hreflang 也会自动省略。
 
-项目页（`/projects/`）用画廊网格展示 `kind: "project"` 的条目：图片取 `cover`，标题下方的所在地取正文中的文字段落（正文图片不计入）。动态页（`/news/`）展示 `kind: "topic"` 的条目，两类详情仍使用 `/news/<id>/` 地址。
-
-项目画廊与项目详情启用 Astro `ClientRouter`，通过 `project-image-<id>` 匹配封面，实现约 500ms 的共享图片过渡。两处均读取同一 `cover`，替换图片时无需另配动画。浏览器不支持 View Transitions 时使用普通跳转；系统开启减少动态效果时禁用图片动画。其他页面保留整页导航，避免影响首页与联系表单脚本。
-
-旧的 `/news/#projects` 链接会在浏览器启用 JavaScript 时跳转到对应语言的项目页；`/news/#topics` 仍指向动态列表。
+项目页（`/news/`）用画廊网格展示 `kind: "project"` 的条目：图片取 `cover`，标题下方的所在地取正文中的文字段落（正文图片不计入）。
 
 **修改业务**：编辑 `src/content/services/<语言>/<id>.md`。`sections` 中每段的 `paragraphs` 用空行分段。
 
