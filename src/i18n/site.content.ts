@@ -24,7 +24,7 @@ const siteContent = {
       company: t({ ja: '会社概要', en: 'Company', zh: '公司簡介' }),
       businesses: t({ ja: '事業内容', en: 'Businesses', zh: '事業內容' }),
       projects: t({ ja: 'プロジェクト', en: 'Projects', zh: '專案' }),
-      news: t({ ja: 'トピックス', en: 'Topics', zh: '最新消息' }),
+      news: t({ ja: 'トピックス', en: 'News', zh: '最新消息' }),
       contact: t({ ja: 'お問い合わせ', en: 'Contact', zh: '聯絡我們' }),
     },
     hero: {
@@ -40,33 +40,15 @@ const siteContent = {
     aboutLink: t({ ja: '会社概要', en: 'About Us', zh: '關於我們' }),
     servicesTitle: t({ ja: '事業内容', en: 'Our businesses', zh: '事業內容' }),
     projectsTitle: t({ ja: 'プロジェクト', en: 'Projects', zh: '專案' }),
-    projectMap: {
-      byArea: t({ ja: 'エリア別', en: 'By area', zh: '依區域' }),
-      other: t({ ja: 'その他・地図未掲載', en: 'Other / not mapped', zh: '其他・未標示於地圖' }),
-      note: t({
-        ja: '所在地を行政区ごとに集計しています。地図上の表示は個別の所在地を示すものではありません。',
-        en: 'Projects are grouped by ward. Map markers do not show exact property locations.',
-        zh: '專案依行政區彙整，地圖標示並非個別專案的確切位置。',
-      }),
-      credit: t({
-        ja: '国土交通省「国土数値情報（行政区域データ）」をもとに NII が加工したデータを簡略化',
-        en: 'Administrative boundaries from MLIT, processed by NII and simplified for this map',
-        zh: '行政區界資料由日本國土交通省提供，經 NII 加工並簡化',
-      }),
-      viewProject: t({ ja: 'プロジェクトを見る', en: 'View project', zh: '查看專案' }),
-      closePreview: t({ ja: '画像を閉じて地図に戻る', en: 'Close image and return to map', zh: '關閉圖片並返回地圖' }),
-    },
     topicsTitle: t({ ja: 'トピックス', en: 'Topics', zh: '最新消息' }),
     viewArchive: t({ ja: '一覧を見る', en: 'View archive', zh: '查看全部' }),
     allTopics: t({ ja: 'トピックス一覧', en: 'All topics', zh: '全部消息' }),
+    archiveTitle: t({ ja: 'プロジェクト・トピックス', en: 'Projects & Topics', zh: '專案與最新消息' }),
     kind: {
       project: t({ ja: 'プロジェクト', en: 'Project', zh: '專案' }),
       topic: t({ ja: 'トピックス', en: 'Topic', zh: '消息' }),
     },
-    backToArchive: {
-      project: t({ ja: 'プロジェクト一覧へ戻る', en: 'Back to projects', zh: '返回專案列表' }),
-      topic: t({ ja: 'トピックス一覧へ戻る', en: 'Back to topics', zh: '返回消息列表' }),
-    },
+    backToArchive: t({ ja: '一覧へ戻る', en: 'Back to archive', zh: '返回列表' }),
     otherServices: t({ ja: 'その他の事業', en: 'Other businesses', zh: '其他事業' }),
     about: {
       message: t({ ja: 'メッセージ', en: 'Message', zh: '企業訊息' }),

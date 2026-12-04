@@ -12,12 +12,10 @@ export const getStaticPaths = async () => {
   for (const { locale, entries } of all) for (const entry of entries) available.set(slugOf(entry.id), [...(available.get(slugOf(entry.id)) ?? []), locale]);
 
   return all.flatMap(({ locale, entries }) =>
-    entries
-      .filter((entry) => entry.data.kind !== 'project')
-      .map((entry) => ({
-        params: { lang: langParam(locale), id: slugOf(entry.id) },
-        props: { locale, entry, alternateLocales: available.get(slugOf(entry.id))! },
-      })),
+    entries.map((entry) => ({
+      params: { lang: langParam(locale), id: slugOf(entry.id) },
+      props: { locale, entry, alternateLocales: available.get(slugOf(entry.id))! },
+    })),
   );
 };
 
@@ -31,9 +29,9 @@ const alternates = Object.fromEntries(alternateLocales.map((code) => [code, path
 
 <BaseLayout locale={locale} alternates={alternates} title={title} ogImage={cover}>
   <article class="wrap pt-[clamp(32px,6vw,96px)] pb-[clamp(56px,9vw,136px)]">
-    <a class="text-link text-muted" href={path('/news/', locale)}>
+    <a class="text-link text-muted" href={`${path('/news/', locale)}#${kind === 'project' ? 'projects' : 'topics'}`}>
       <span class="arrow" aria-hidden="true">&larr;</span>
-      {site.backToArchive[kind]}
+      {site.backToArchive}
     </a>
     <header class="mt-[clamp(20px,4vw,48px)] grid gap-4">
       <p class="flex gap-4 text-sm font-semibold text-muted">
@@ -42,7 +40,7 @@ const alternates = Object.fromEntries(alternateLocales.map((code) => [code, path
       </p>
       <h1 class="max-w-[20em] text-[clamp(2rem,4.6vw,3.8rem)] font-semibold leading-[1.12] tracking-[-.04em]" lang={langAttr(titleLang, locale)}>{title}</h1>
     </header>
-    <img class="project-cover mt-[clamp(28px,5vw,64px)] block max-h-[78svh] w-full object-cover" src={cover} width="1600" height="1000" decoding="async" alt="" />
+    <img class="mt-[clamp(28px,5vw,64px)] block max-h-[78svh] w-full object-cover" src={cover} width="1600" height="1000" decoding="async" alt="" />
     <div class="prose-vnj mx-auto mt-[clamp(32px,5vw,72px)]" lang={langAttr(bodyLang, locale)}>
       <Content />
     </div>
