@@ -15,6 +15,19 @@
 | `pnpm run check` | Astro 与 TypeScript 类型检查 |
 | `pnpm run content:import` | 从现官网 www.vnj.jp 重新抓取三语内容（会覆盖 `src/content/` 下的 news、services、company） |
 
+## Cloudflare Workers 部署
+
+项目输出静态文件，无需 Cloudflare SSR 适配器。`wrangler.jsonc` 将 `dist/` 配置为静态资源目录，并使用站点的 `404.html` 处理不存在的页面。
+
+- 根目录：仓库根目录（控制台中为 `/`）。
+- 构建命令：`pnpm run build`。
+- 部署命令：`npx wrangler deploy`。
+- `wrangler.jsonc` 中的 `name` 必须与 Cloudflare 控制台中关联的 Worker 名称一致；默认填写 `vnj-site`，不是构建令牌名称。
+- `package.json` 的 `packageManager` 固定为 `pnpm@12.4.2`，Cloudflare Workers Builds 会据此选择版本。若控制台设置了 `PNPM_VERSION`，请保持一致。
+- Node.js 由 `.nvmrc` 指定为 24；静态页面构建无需额外环境变量，联系表单仍需按下文配置。
+
+若安装阶段报 `packages field missing or empty`，先检查日志中的 pnpm 版本。不要只更改构建命令：自动执行的 `pnpm install --frozen-lockfile` 发生在构建命令之前。仓库使用 pnpm 12 的构建脚本许可配置，不应沿用平台默认的 pnpm 9。
+
 ## 目录
 
 ```
