@@ -14,7 +14,7 @@ const short: Record<Locale, string> = { ja: 'JA', en: 'EN', zh: '中文' };
 const links = [
   { href: path('/about/', locale), label: site.nav.company },
   { href: `${path('/', locale)}#service`, label: site.nav.businesses },
-  { href: path('/projects/', locale), label: site.nav.projects },
+  { href: `${path('/', locale)}#projects`, label: site.nav.projects },
   { href: path('/news/', locale), label: site.nav.news },
   { href: path('/contact/', locale), label: site.nav.contact, desktopOnly: true },
 ];

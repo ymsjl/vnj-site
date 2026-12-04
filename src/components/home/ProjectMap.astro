@@ -96,16 +96,6 @@ const [, , mapWidth, mapHeight] = map.viewBox.split(/\s+/).map(Number);
   </div>
 
   <div class="directory">
-    <div class="directory-heading">
-      <div class="area-navigation" aria-label={String(site.projectMap.byArea)}>
-        {groups.map((group) => (
-          <button type="button" data-area-target={group.ward?.code ?? 'other'} aria-controls={`project-area-${group.ward?.code ?? 'other'}`}>
-            {group.ward ? group.ward[locale] : site.projectMap.other}
-          </button>
-        ))}
-      </div>
-      <span aria-hidden="true">{countLabel(projects.length)}</span>
-    </div>
     <div class="areas">
     {
       groups.map((group) => {
@@ -120,7 +110,7 @@ const [, , mapWidth, mapHeight] = map.viewBox.split(/\s+/).map(Number);
               {
                 group.projects.map(({ entry, location }) => (
                   <li>
-                    <a class="project-link" href={path(`/news/${slugOf(entry.id)}/`, locale)}>
+                    <div class="project-link">
                       <span class="project-frame">
                         <img
                           src={entry.data.cover}
@@ -136,8 +126,7 @@ const [, , mapWidth, mapHeight] = map.viewBox.split(/\s+/).map(Number);
                         <span class="project-title" lang={langAttr(entry.data.titleLang, locale)}>{entry.data.title}</span>
                         {location && <span class="project-location" lang={langAttr(entry.data.bodyLang, locale)}>{location}</span>}
                       </span>
-                      <span class="arrow" aria-hidden="true">&nearr;</span>
-                    </a>
+                    </div>
                   </li>
                 ))
               }
@@ -159,7 +148,6 @@ const [, , mapWidth, mapHeight] = map.viewBox.split(/\s+/).map(Number);
     const areas = Array.from(root.querySelectorAll('[data-map-area]'));
     const wards = Array.from(root.querySelectorAll('[data-map-ward]'));
     const labels = Array.from(root.querySelectorAll('[data-map-label]'));
-    const buttons = Array.from(root.querySelectorAll('[data-area-target]'));
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
     let step = 0;
     let top = 0;
@@ -172,15 +160,12 @@ const [, , mapWidth, mapHeight] = map.viewBox.split(/\s+/).map(Number);
       const code = areas[index].dataset.mapArea;
       areas.forEach((area, position) => {
         const selected = position === index;
-        // 不把键盘焦点留在即将隐藏的项目链接上。
-        if (!selected && area.contains(document.activeElement)) buttons[index].focus({ preventScroll: true });
         area.inert = !selected;
         area.setAttribute('aria-hidden', String(!selected));
         area.classList.toggle('area-active', selected);
       });
       wards.forEach((ward) => ward.classList.toggle('district-active', ward.dataset.mapWard === code));
       labels.forEach((label) => label.classList.toggle('label-active', label.dataset.mapLabel === code));
-      buttons.forEach((button, position) => button.setAttribute('aria-pressed', String(position === index)));
     };
     const update = () => {
       frame = 0;
@@ -225,12 +210,6 @@ const [, , mapWidth, mapHeight] = map.viewBox.split(/\s+/).map(Number);
       root.style.height = `${available + step * areas.length}px`;
       update();
     };
-    buttons.forEach((button, index) => button.addEventListener('click', () => {
-      if (!root.classList.contains('scroll-enabled')) return;
-      const start = scrollY + root.getBoundingClientRect().top - top;
-      window.scrollTo({ top: start + step * (index + .1), behavior: 'instant' });
-      activate(index);
-    }));
     addEventListener('scroll', schedule, { passive: true });
     addEventListener('resize', configure);
     motion.addEventListener('change', configure);
@@ -367,7 +346,6 @@ const [, , mapWidth, mapHeight] = map.viewBox.split(/\s+/).map(Number);
 <style>
   .project-map { overflow-anchor: none }
   .map-stage { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(32px, 5vw, 72px); align-items: start }
-  .area-navigation { display: none }
   .scroll-enabled .map-stage { position: sticky; top: var(--stage-top); height: var(--stage-height); align-items: stretch }
   .scroll-enabled .map-panel { display: flex; flex-direction: column; padding: 0; min-height: 0 }
   .map-canvas { position: relative }
@@ -435,10 +413,6 @@ const [, , mapWidth, mapHeight] = map.viewBox.split(/\s+/).map(Number);
     .feature-link:hover { opacity: .8 }
   }
   .scroll-enabled .directory { display: flex; flex-direction: column; min-width: 0 }
-  .scroll-enabled .directory-heading { align-items: center }
-  .scroll-enabled .area-navigation { display: flex; flex: 1; flex-wrap: wrap; gap: 0 16px }
-  .area-navigation button { min-height: 44px; color: var(--color-muted); font-size: .75rem; cursor: pointer; text-align: start }
-  .area-navigation button[aria-pressed="true"] { color: var(--color-accent); text-decoration: underline; text-underline-offset: 6px }
   .scroll-enabled .areas { display: grid }
   .scroll-enabled .area { grid-area: 1 / 1; visibility: hidden; pointer-events: none }
   .scroll-enabled .area-active { visibility: visible; pointer-events: auto }
@@ -448,7 +422,7 @@ const [, , mapWidth, mapHeight] = map.viewBox.split(/\s+/).map(Number);
   .district { transition: fill 240ms ease }
   .map-label { transition: opacity 240ms ease }
   .map-panel { padding: clamp(18px, 2.5vw, 32px) }
-  .map-heading, .directory-heading, .area-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 16px }
+  .map-heading, .area-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 16px }
   .map-heading { margin-bottom: 20px; font-size: .72rem; font-weight: 600; letter-spacing: .08em }
   .map-heading span:last-child { color: var(--color-muted) }
   svg { display: block; width: 100%; height: auto; overflow: hidden }
@@ -460,8 +434,7 @@ const [, , mapWidth, mapHeight] = map.viewBox.split(/\s+/).map(Number);
   .map-note { margin-top: 20px; font-size: .8rem; line-height: 1.6 }
   .map-credit { margin-top: 8px; color: var(--color-muted); font-size: .68rem; line-height: 1.5 }
   .map-credit a { text-decoration: underline; text-underline-offset: 2px }
-  .directory-heading { padding-bottom: 12px; border-bottom: 1px solid var(--color-ink); font-size: .8rem; font-weight: 600 }
-  .directory-heading span, .area-heading span { font-variant-numeric: tabular-nums }
+  .area-heading span { font-variant-numeric: tabular-nums }
   .area { padding-top: 18px }
   .area + .area { margin-top: 18px; border-top: 1px solid color-mix(in srgb, var(--color-ink) 24%, transparent) }
   .area-heading { margin-bottom: 5px }

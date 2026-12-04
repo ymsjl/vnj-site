@@ -24,12 +24,6 @@ const topics = news.filter((entry) => entry.data.kind === "topic").slice(0, 6);
       <h2 id="projects-title" class="section-title">
         {site.projectsTitle}
       </h2>
-      <a class="text-link" href={path("/projects/", locale)}>
-        {site.viewArchive}{" "}
-        <span class="arrow" aria-hidden="true">
-          &nearr;
-        </span>
-      </a>
     </div>
     <ProjectMap projects={projects} locale={locale} />
   </section>

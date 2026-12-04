@@ -12,10 +12,12 @@ export const getStaticPaths = async () => {
   for (const { locale, entries } of all) for (const entry of entries) available.set(slugOf(entry.id), [...(available.get(slugOf(entry.id)) ?? []), locale]);
 
   return all.flatMap(({ locale, entries }) =>
-    entries.map((entry) => ({
-      params: { lang: langParam(locale), id: slugOf(entry.id) },
-      props: { locale, entry, alternateLocales: available.get(slugOf(entry.id))! },
-    })),
+    entries
+      .filter((entry) => entry.data.kind !== 'project')
+      .map((entry) => ({
+        params: { lang: langParam(locale), id: slugOf(entry.id) },
+        props: { locale, entry, alternateLocales: available.get(slugOf(entry.id))! },
+      })),
   );
 };
 
@@ -27,9 +29,9 @@ const { Content } = await render(entry);
 const alternates = Object.fromEntries(alternateLocales.map((code) => [code, path(`/news/${id}/`, code)]));
 ---
 
-<BaseLayout locale={locale} alternates={alternates} title={title} ogImage={cover} projectTransitions={kind === 'project'}>
+<BaseLayout locale={locale} alternates={alternates} title={title} ogImage={cover}>
   <article class="wrap pt-[clamp(32px,6vw,96px)] pb-[clamp(56px,9vw,136px)]">
-    <a class="text-link text-muted" href={path(kind === 'project' ? '/projects/' : '/news/', locale)}>
+    <a class="text-link text-muted" href={path('/news/', locale)}>
       <span class="arrow" aria-hidden="true">&larr;</span>
       {site.backToArchive[kind]}
     </a>
@@ -40,7 +42,7 @@ const alternates = Object.fromEntries(alternateLocales.map((code) => [code, path
       </p>
       <h1 class="max-w-[20em] text-[clamp(2rem,4.6vw,3.8rem)] font-semibold leading-[1.12] tracking-[-.04em]" lang={langAttr(titleLang, locale)}>{title}</h1>
     </header>
-    <img class="project-cover mt-[clamp(28px,5vw,64px)] block max-h-[78svh] w-full object-cover" transition:name={kind === 'project' ? `project-image-${id}` : 'none'} src={cover} width="1600" height="1000" decoding="async" alt="" />
+    <img class="project-cover mt-[clamp(28px,5vw,64px)] block max-h-[78svh] w-full object-cover" src={cover} width="1600" height="1000" decoding="async" alt="" />
     <div class="prose-vnj mx-auto mt-[clamp(32px,5vw,72px)]" lang={langAttr(bodyLang, locale)}>
       <Content />
     </div>
