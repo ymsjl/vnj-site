@@ -43,6 +43,21 @@ const siteContent = {
     topicsTitle: t({ ja: 'トピックス', en: 'Topics', zh: '最新消息' }),
     viewArchive: t({ ja: '一覧を見る', en: 'View archive', zh: '查看全部' }),
     allTopics: t({ ja: 'トピックス一覧', en: 'All topics', zh: '全部消息' }),
+    projectMap: {
+      viewProject: t({ ja: 'プロジェクトを見る', en: 'View project', zh: '查看專案' }),
+      closePreview: t({ ja: '画像プレビューを閉じて地図に戻る', en: 'Close image and return to map', zh: '關閉圖片並返回地圖' }),
+      note: t({
+        ja: 'プロジェクトは行政区ごとに分類しています。地図のマーカーは正確な物件所在地を示すものではありません。',
+        en: 'Projects are grouped by ward. Map markers do not show exact property locations.',
+        zh: '專案依行政區分類。地圖標記不代表確切的物業位置。',
+      }),
+      credit: t({
+        ja: 'NIIが処理した国土交通省の行政区域データ',
+        en: 'Administrative boundaries from MLIT, processed by NII and simplified for this map',
+        zh: '國土交通省行政區域資料，由 NII 處理並簡化為本地圖',
+      }),
+      other: t({ ja: 'その他・未分類', en: 'Other / not mapped', zh: '其他／未分類' }),
+    },
     archiveTitle: t({ ja: 'プロジェクト・トピックス', en: 'Projects & Topics', zh: '專案與最新消息' }),
     kind: {
       project: t({ ja: 'プロジェクト', en: 'Project', zh: '專案' }),
