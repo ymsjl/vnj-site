@@ -63,7 +63,7 @@ const cityImage = {
     </div>
   </section>
 
-  <section class="profile-section relative overflow-hidden py-[clamp(56px,9vw,136px)]" aria-labelledby="profile-title" data-profile-section>
+  <section class="profile-section relative overflow-hidden pt-[clamp(56px,9vw,136px)] pb-[calc(clamp(56px,9vw,136px)+29.28vw)]" aria-labelledby="profile-title" data-profile-section>
     {layeredCity && (
       <div class="profile-city about-city" data-profile-city aria-hidden="true">
         <div class="about-city__scene">
@@ -140,7 +140,8 @@ const cityImage = {
     height: auto;
     aspect-ratio: 1980 / 707;
     transform-origin: 50% 70%;
-    transform: translateY(calc(50% + var(--profile-y, 0px))) scale(var(--profile-zoom, 1));
+    transform: translateY(var(--profile-y, 0px)) scale(var(--profile-zoom, 1));
+    clip-path: inset(18% 0 0 0);
   }
 </style>
 
@@ -165,8 +166,8 @@ const cityImage = {
 
       const opening = ease(progress);
       const rise = (depth: number, delay: number) => 1 - depth * (1 - ease(clamp((progress - delay) / (1 - delay))));
-      scene.style.setProperty('--profile-zoom', String(1.14 - 0.14 * opening));
-      scene.style.setProperty('--profile-y', `${24 - 24 * opening}px`);
+      scene.style.setProperty('--profile-zoom', '1');
+      scene.style.setProperty('--profile-y', '0px');
       scene.style.setProperty('--zoom', String(1.14 - 0.14 * opening));
       scene.style.setProperty('--distance-rise', String(1 - 0.06 * (1 - opening)));
       scene.style.setProperty('--west-rise', String(rise(0.24, 0.04)));

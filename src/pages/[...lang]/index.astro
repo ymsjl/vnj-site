@@ -10,7 +10,7 @@ export const getStaticPaths = localeStaticPaths;
 const { locale } = Astro.props as { locale: Locale };
 ---
 
-<BaseLayout locale={locale} alternates={alternatesFor('/')} overlayHeader>
+<BaseLayout locale={locale} alternates={alternatesFor('/')} overlayHeader showProjects>
   <Hero locale={locale} />
   <Businesses locale={locale} />
   <Journal locale={locale} />

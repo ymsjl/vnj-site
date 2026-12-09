@@ -17,12 +17,13 @@ interface Props {
   /** 首页 Hero 上方的透明页头。 */
   overlayHeader?: boolean;
   ogImage?: string;
+  showProjects?: boolean;
   /** 联系页本身不需要底部的联系区块。 */
   contactBand?: boolean;
   projectTransitions?: boolean;
 }
 
-const { locale, alternates, title, description, overlayHeader = false, ogImage, contactBand = true, projectTransitions = false } = Astro.props;
+const { locale, alternates, title, description, overlayHeader = false, showProjects = false, ogImage, contactBand = true, projectTransitions = false } = Astro.props;
 const site = useIntlayer('site', locale);
 const pageTitle = title ? `${title} | VNJ` : String(site.meta.title);
 const pageDescription = description ?? String(site.meta.description);
@@ -54,7 +55,7 @@ const canonical = new URL(alternates[locale] ?? Astro.url.pathname, Astro.site);
   </head>
   <body id="top">
     <a class="skip" href="#main">{site.skip}</a>
-    <SiteHeader locale={locale} alternates={alternates} overlay={overlayHeader} />
+    <SiteHeader locale={locale} alternates={alternates} overlay={overlayHeader} showProjects={showProjects} />
     <main id="main" tabindex="-1">
       <slot />
     </main>

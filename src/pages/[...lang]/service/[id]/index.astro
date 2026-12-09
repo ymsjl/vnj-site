@@ -27,21 +27,371 @@ const split = (text: string) => text.split(/\n{2,}/);
 ---
 
 <BaseLayout locale={locale} alternates={alternatesFor(`/service/${id}/`)} title={title} description={sections[0]?.paragraphs[0]?.split('\n')[0]} ogImage={hero}>
-  <section class="wrap pt-[clamp(40px,8vw,120px)]" aria-labelledby="service-title">
-    <p class="eyebrow mb-4 text-muted">{site.servicesTitle}</p>
-    <h1 id="service-title" class="text-[clamp(2.4rem,6vw,5.2rem)] font-semibold leading-[1.02] tracking-[-.05em]">{title}</h1>
-    {subtitle !== title && <p class="mt-4 text-lg text-muted">{subtitle}</p>}
+  <section class="service-hero wrap" aria-labelledby="service-title">
+    <a class="back-link" href={`${path('/', locale)}#service`}>
+      <span aria-hidden="true">←</span>
+      <span>{site.servicesTitle}</span>
+    </a>
+    <div class="hero-copy">
+      <p class="eyebrow">{String(site.servicesTitle)}</p>
+      <h1 id="service-title">{title}</h1>
+    </div>
+    {subtitle !== title && <p class="hero-subtitle">{subtitle}</p>}
   </section>
 
-  <img class="mt-[clamp(40px,6vw,88px)] block aspect-[21/9] w-full object-cover max-sm:aspect-[4/3]" src={hero} width="1920" height="823" decoding="async" alt="" />
+  <figure class="service-hero-media wrap">
+    <img src={hero} width="1920" height="823" decoding="async" alt={title} />
+    <figcaption>
+      <span>{String(site.servicesTitle)}</span>
+      <span>0{service.data.order ?? 1}</span>
+    </figcaption>
+  </figure>
 
   {
-    sections.map((section) => (
-      <section class="wrap py-[clamp(48px,8vw,120px)]" lang={langAttr(section.lang, locale)}>
-        <div class="grid gap-[clamp(20px,5vw,80px)] md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-          <h2 class="section-title whitespace-pre-line">{section.heading}</h2>
-          <div class="grid content-start gap-5 leading-[2] text-muted">
-            {section.paragraphs.flatMap(split).map((text) => <p class="whitespace-pre-line">{text}</p>)}
+    sections.map((section, index) => (
+      <section class:list={["service-section wrap", { reverse: index % 2 === 1 }]} lang={langAttr(section.lang, locale)}>
+        <div class="section-heading">
+          <span class="section-index">0{index + 1}</span>
+          <h2 class="whitespace-pre-line">{section.heading}</h2>
+        </div>
+        <div class="section-copy">
+          {section.paragraphs.flatMap(split).map((text) => <p class="whitespace-pre-line">{text}</p>)}
+        </div>
+        {section.image && (
+          <figure class="section-media">
+            <img src={section.image} width="1600" height="900" loading="lazy" decoding="async" alt={section.heading.replace(/\n/g, ' ')} />
+          </figure>
+        )}
+      </section>
+    ))
+  }
+
+  <section class="other-section" aria-labelledby="others-title">
+    <div class="wrap">
+      <div class="other-heading">
+        <p class="eyebrow">{String(site.servicesTitle)}</p>
+        <h2 id="others-title">{site.otherServices}</h2>
+      </div>
+      <ul class="other-grid">
+        {
+          others.map((entry, index) => (
+            <li class:list={{ wide: index === 0 }}>
+              <a class="other-card" href={path(`/service/${slugOf(entry.id)}/`, locale)}>
+                <figure>
+                  <img src={entry.data.card} width="824" height="618" loading="lazy" decoding="async" alt="" />
+                </figure>
+                <div class="other-card-copy">
+                  <div>
+                    <span>0{index + 2}</span>
+                    <h3>{entry.data.title}</h3>
+                  </div>
+                  <span class="other-arrow" aria-hidden="true">↗</span>
+                </div>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  .service-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 30px;
+    padding-top: clamp(72px, 9vw, 136px);
+    padding-bottom: clamp(64px, 8vw, 112px);
+  }
+  .back-link {
+    grid-column: 1 / -1;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    width: fit-content;
+    color: var(--color-muted);
+    font-size: 0.78rem;
+    font-weight: 600;
+  }
+  .back-link span:first-child {
+    transition: transform 220ms var(--ease);
+  }
+  .hero-copy .eyebrow {
+    margin-bottom: 12px;
+    color: var(--color-accent);
+  }
+  .hero-copy h1 {
+    max-width: 14ch;
+    font-size: clamp(3.4rem, 6.4vw, 6.4rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.055em;
+  }
+  .hero-subtitle {
+    max-width: 16rem;
+    padding-bottom: 8px;
+    color: var(--color-muted);
+    font-size: clamp(1rem, 1.5vw, 1.25rem);
+    line-height: 1.45;
+  }
+  .service-hero-media {
+    position: relative;
+    width: 82%;
+    margin-left: auto;
+  }
+  .service-hero-media img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+  .service-hero-media figcaption {
+    position: absolute;
+    right: 18px;
+    bottom: 18px;
+    left: 18px;
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 12px;
+    color: var(--color-light);
+    background: rgb(35 57 73 / 82%);
+    backdrop-filter: blur(10px);
+    font-size: 0.72rem;
+    font-weight: 600;
+  }
+  .service-section {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(18px, 2.2vw, 32px);
+    row-gap: clamp(56px, 7vw, 92px);
+    padding-top: clamp(112px, 13vw, 188px);
+    padding-bottom: clamp(112px, 13vw, 188px);
+  }
+  .section-heading {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+    grid-column: 1 / 8;
+    grid-row: 1;
+  }
+  .section-index {
+    padding-top: 8px;
+    color: var(--color-accent);
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .section-heading h2 {
+    font-size: clamp(2.1rem, 3.4vw, 3.6rem);
+    font-weight: 600;
+    line-height: 1.14;
+    letter-spacing: -0.04em;
+  }
+  .section-copy {
+    display: grid;
+    align-content: start;
+    gap: 18px;
+    max-width: 29rem;
+    margin-top: 86px;
+    padding-top: 18px;
+    border-top: 1px solid rgb(35 57 73 / 18%);
+    color: var(--color-muted);
+    font-size: 0.94rem;
+    line-height: 1.95;
+    grid-column: 9 / 13;
+    grid-row: 1;
+  }
+  .section-media {
+    position: relative;
+    grid-column: 1 / 9;
+    grid-row: 2;
+  }
+  .section-media img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+  .service-section.reverse .section-heading {
+    grid-column: 6 / 13;
+  }
+  .service-section.reverse .section-copy {
+    grid-column: 2 / 6;
+  }
+  .service-section.reverse .section-media {
+    grid-column: 5 / 13;
+  }
+  .other-section {
+    padding: clamp(72px, 9vw, 112px) 0;
+    background: var(--color-panel);
+  }
+  .other-heading {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    align-items: end;
+    gap: 24px;
+    margin-bottom: clamp(28px, 4vw, 48px);
+  }
+  .other-heading .eyebrow {
+    color: var(--color-accent);
+  }
+  .other-heading h2 {
+    font-size: clamp(2.2rem, 5vw, 4.8rem);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: -0.055em;
+  }
+  .other-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: start;
+    gap: clamp(16px, 2.5vw, 32px);
+  }
+  .other-grid li {
+    grid-column: span 4;
+  }
+  .other-grid li.wide {
+    grid-column: span 4;
+  }
+  .other-card {
+    display: block;
+  }
+  .other-card figure {
+    overflow: hidden;
+  }
+  .other-card img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    transition: transform 600ms var(--ease);
+  }
+  .other-card-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 12px;
+    min-height: 112px;
+    padding: 18px 0 6px;
+  }
+  .other-card-copy > div {
+    display: grid;
+    gap: 8px;
+  }
+  .other-card-copy span {
+    color: var(--color-muted);
+    font-size: 0.72rem;
+  }
+  .other-card-copy h3 {
+    font-size: clamp(1.1rem, 1.8vw, 1.45rem);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+  }
+  .other-arrow {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    place-items: center;
+    border: 1px solid rgb(35 57 73 / 18%);
+    border-radius: 50%;
+    color: var(--color-ink) !important;
+    transition: color 220ms var(--ease), background 220ms var(--ease), transform 220ms var(--ease);
+  }
+
+  @media (hover: hover) {
+    .back-link:hover span:first-child {
+      transform: translateX(-4px);
+    }
+    .other-card:hover img {
+      transform: scale(1.025);
+    }
+    .other-card:hover .other-arrow {
+      color: var(--color-light) !important;
+      background: var(--color-ink);
+      transform: translate(2px, -2px);
+    }
+  }
+  @media (max-width: 760px) {
+    .service-hero {
+      grid-template-columns: 1fr;
+      align-items: start;
+      gap: 24px;
+      padding-top: 44px;
+      padding-bottom: 32px;
+    }
+    .hero-copy h1 {
+      max-width: 10ch;
+      font-size: clamp(2.55rem, 12.5vw, 3.25rem);
+      line-height: 1.06;
+      letter-spacing: -0.045em;
+    }
+    .hero-subtitle {
+      padding: 0;
+    }
+    .service-hero-media {
+      width: 100%;
+    }
+    .service-hero-media img {
+      aspect-ratio: 4 / 3;
+    }
+    .service-hero-media figcaption {
+      right: 10px;
+      bottom: 10px;
+      left: 10px;
+    }
+    .service-section,
+    .service-section.reverse {
+      grid-template-columns: 1fr;
+      row-gap: 30px;
+      padding-top: 72px;
+      padding-bottom: 72px;
+    }
+    .section-heading,
+    .service-section.reverse .section-heading {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    .section-copy,
+    .service-section.reverse .section-copy {
+      grid-column: 1;
+      grid-row: auto;
+      margin-top: 0;
+    }
+    .section-heading h2 {
+      max-width: 12ch;
+      font-size: clamp(1.85rem, 7.8vw, 2.45rem);
+      line-height: 1.16;
+      letter-spacing: -0.035em;
+    }
+    .section-media {
+      grid-column: 1;
+    }
+    .section-media img {
+      aspect-ratio: 4 / 3;
+    }
+    .other-heading {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .other-grid {
+      grid-template-columns: 1fr;
+    }
+    .other-grid li,
+    .other-grid li.wide {
+      grid-column: 1;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .back-link span:first-child,
+    .other-card img,
+    .other-arrow {
+      transition: none;
+    }
+  }
+</style>
           </div>
         </div>
         {section.image && <img class="mt-[clamp(32px,5vw,72px)] block aspect-[16/9] w-full object-cover" src={section.image} width="1600" height="900" loading="lazy" decoding="async" alt="" />}

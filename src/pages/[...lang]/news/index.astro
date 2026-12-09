@@ -2,7 +2,6 @@
 import { useIntlayer } from 'astro-intlayer';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import EntryLink from '../../../components/EntryLink.astro';
-import ProjectGallery from '../../../components/ProjectGallery.astro';
 import { getNews } from '../../../lib/content';
 import { alternatesFor, localeStaticPaths, type Locale } from '../../../i18n/routing';
 
@@ -11,7 +10,6 @@ export const getStaticPaths = localeStaticPaths;
 const { locale } = Astro.props as { locale: Locale };
 const site = useIntlayer('site', locale);
 const news = await getNews(locale);
-const projects = news.filter((entry) => entry.data.kind === 'project');
 const topics = news.filter((entry) => entry.data.kind === 'topic');
 ---
 
@@ -19,11 +17,6 @@ const topics = news.filter((entry) => entry.data.kind === 'topic');
   <div class="wrap pt-[clamp(40px,8vw,120px)]">
     <h1 class="text-[clamp(2.4rem,6vw,5.2rem)] font-semibold leading-[1.02] tracking-[-.05em]">{site.archiveTitle}</h1>
   </div>
-
-  <section id="projects" class="wrap scroll-mt-6 py-[clamp(40px,6vw,88px)]" aria-labelledby="projects-title">
-    <h2 id="projects-title" class="section-title mb-[clamp(20px,3vw,40px)]">{site.projectsTitle}</h2>
-    <ProjectGallery projects={projects} locale={locale} />
-  </section>
 
   <section id="topics" class="scroll-mt-6 bg-panel py-[clamp(40px,6vw,88px)]" aria-labelledby="topics-title">
     <div class="wrap">

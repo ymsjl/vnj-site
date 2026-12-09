@@ -58,7 +58,7 @@ const siteContent = {
       }),
       other: t({ ja: 'その他・未分類', en: 'Other / not mapped', zh: '其他／未分類' }),
     },
-    archiveTitle: t({ ja: 'プロジェクト・トピックス', en: 'Projects & Topics', zh: '專案與最新消息' }),
+    archiveTitle: t({ ja: 'トピックス', en: 'News', zh: '最新消息' }),
     kind: {
       project: t({ ja: 'プロジェクト', en: 'Project', zh: '專案' }),
       topic: t({ ja: 'トピックス', en: 'Topic', zh: '消息' }),

@@ -80,7 +80,6 @@ const [, , mapWidth, mapHeight] = map.viewBox.split(/\s+/).map(Number);
       <figcaption class="feature-caption">
         <span class="feature-title" data-feature-title aria-live="polite"></span>
         <span class="feature-location" data-feature-location></span>
-        <a class="feature-link" data-feature-link href="">{site.projectMap.viewProject} <span aria-hidden="true">&nearr;</span></a>
       </figcaption>
       <button type="button" class="feature-close" data-feature-close aria-label={String(site.projectMap.closePreview)}>
         <span aria-hidden="true">&times;</span>
@@ -149,10 +148,10 @@ const [, , mapWidth, mapHeight] = map.viewBox.split(/\s+/).map(Number);
     const wards = Array.from(root.querySelectorAll('[data-map-ward]'));
     const labels = Array.from(root.querySelectorAll('[data-map-label]'));
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    let step = 0;
-    let top = 0;
     let frame = 0;
     let active = -1;
+    let wheelAccumulator = 0;
+    let wheelReset = 0;
 
     const activate = (index) => {
       if (index === active) return;
@@ -166,15 +165,6 @@ const [, , mapWidth, mapHeight] = map.viewBox.split(/\s+/).map(Number);
       });
       wards.forEach((ward) => ward.classList.toggle('district-active', ward.dataset.mapWard === code));
       labels.forEach((label) => label.classList.toggle('label-active', label.dataset.mapLabel === code));
-    };
-    const update = () => {
-      frame = 0;
-      if (!root.classList.contains('scroll-enabled')) return;
-      const progress = Math.max(0, top - root.getBoundingClientRect().top);
-      activate(Math.min(areas.length - 1, Math.floor(progress / step)));
-    };
-    const schedule = () => {
-      if (root.classList.contains('scroll-enabled') && !frame) frame = requestAnimationFrame(update);
     };
     const reset = (removeHeight = true) => {
       root.classList.remove('scroll-enabled');
@@ -196,8 +186,8 @@ const [, , mapWidth, mapHeight] = map.viewBox.split(/\s+/).map(Number);
         reset();
         return;
       }
-      top = (document.querySelector('.site-header')?.getBoundingClientRect().height ?? 0) + 20;
-      const available = innerHeight - top - 24;
+      const top = (document.querySelector('.site-header')?.getBoundingClientRect().height ?? 0) + 20;
+      const available = Math.min(innerHeight - top - 24, 600);
       root.style.setProperty('--stage-top', `${top}px`);
       root.style.setProperty('--stage-height', `${available}px`);
       root.classList.add('scroll-enabled');
@@ -206,11 +196,24 @@ const [, , mapWidth, mapHeight] = map.viewBox.split(/\s+/).map(Number);
         reset();
         return;
       }
-      step = Math.max(400, available);
-      root.style.height = `${available + step * areas.length}px`;
-      update();
+      root.style.height = '600px';
+      activate(0);
     };
-    addEventListener('scroll', schedule, { passive: true });
+    root.addEventListener('wheel', (event) => {
+      if (!root.classList.contains('scroll-enabled')) return;
+      const delta = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+      if (!delta) return;
+      clearTimeout(wheelReset);
+      wheelAccumulator += delta;
+      wheelReset = setTimeout(() => { wheelAccumulator = 0; }, 180);
+      if (Math.abs(wheelAccumulator) < 55) return;
+      const direction = wheelAccumulator > 0 ? 1 : -1;
+      wheelAccumulator = 0;
+      const next = Math.max(0, Math.min(areas.length - 1, active + direction));
+      if (next === active) return;
+      event.preventDefault();
+      activate(next);
+    }, { passive: false });
     addEventListener('resize', configure);
     motion.addEventListener('change', configure);
     document.fonts.ready.then(configure);
@@ -227,7 +230,6 @@ const [, , mapWidth, mapHeight] = map.viewBox.split(/\s+/).map(Number);
     const image = feature.querySelector('[data-feature-image]');
     const title = feature.querySelector('[data-feature-title]');
     const location = feature.querySelector('[data-feature-location]');
-    const detail = feature.querySelector('[data-feature-link]');
     const close = feature.querySelector('[data-feature-close]');
     const easing = 'cubic-bezier(.16, 1, .3, 1)';
     const duration = 720;
@@ -302,7 +304,6 @@ const [, , mapWidth, mapHeight] = map.viewBox.split(/\s+/).map(Number);
       location.textContent = locationNode?.textContent ?? '';
       location.lang = locationNode?.lang ?? '';
       location.hidden = !locationNode;
-      detail.href = link.href;
       placeMini();
       feature.getAnimations().forEach((animation) => animation.cancel());
       feature.hidden = false;
@@ -345,6 +346,7 @@ const [, , mapWidth, mapHeight] = map.viewBox.split(/\s+/).map(Number);
 
 <style>
   .project-map { overflow-anchor: none }
+  .scroll-enabled { max-height: 600px }
   .map-stage { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: clamp(32px, 5vw, 72px); align-items: start }
   .scroll-enabled .map-stage { position: sticky; top: var(--stage-top); height: var(--stage-height); align-items: stretch }
   .scroll-enabled .map-panel { display: flex; flex-direction: column; padding: 0; min-height: 0 }
