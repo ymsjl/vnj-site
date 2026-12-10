@@ -6,10 +6,11 @@ import test from 'node:test';
 const root = resolve(import.meta.dirname, '..');
 const journal = await readFile(join(root, 'src', 'components', 'home', 'Journal.astro'), 'utf8');
 const topics = await readFile(join(root, 'src', 'components', 'home', 'Topics.astro'), 'utf8');
+const page = await readFile(join(root, 'src', 'pages', '[...lang]', 'index.astro'), 'utf8');
 
 test('首页新闻区由独立 Topics 组件渲染', () => {
-  assert.match(journal, /import Topics from ['"].*Topics\.astro['"]/);
-  assert.match(journal, /<Topics topics=\{topics\} locale=\{locale\} \/>/);
+  assert.match(page, /import Topics from ['"].*Topics\.astro['"]/);
+  assert.match(page, /<Topics locale=\{locale\} \/>/);
   assert.doesNotMatch(journal, /<section id="topics"/);
   assert.doesNotMatch(journal, /<EntryLink/);
 });

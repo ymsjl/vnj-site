@@ -9,7 +9,7 @@ const component = await readFile(join(root, 'src', 'components', 'home', 'Busine
 test('首页业务区使用横向图片的 2×2 桌面卡片布局', () => {
   assert.match(component, /<p class="service-subtitle">\{service\.data\.subtitle\}<\/p>/);
   assert.match(component, /\.services ul \{[^}]*grid-template-columns: repeat\(2, minmax\(0, 1fr\)\)/s);
-  assert.match(component, /\.service-link img \{[^}]*aspect-ratio: 4 \/ 3/s);
+  assert.match(component, /\.service-link img \{[^}]*aspect-ratio: 3 \/ 2/s);
 });
 
 test('首页业务卡片在小屏切换为单列', () => {
