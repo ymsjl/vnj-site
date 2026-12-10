@@ -43,7 +43,7 @@ const siteContent = {
     projectsKicker: t({ ja: 'OSAKA / SELECTED WORK', en: 'OSAKA / SELECTED WORK', zh: 'OSAKA / SELECTED WORK' }),
     projectsNote: t({
       ja: '大阪を中心に、住まいと街に新しい価値を生み出すプロジェクトへ取り組んでいます。\n開発から運営まで一貫して向き合い、その土地らしさを活かした空間をかたちにしています。',
-      en: 'We shape residential and mixed-use projects that create lasting value across Osaka.\nFrom development through operations, each space responds to the character of its surroundings.',
+      en: 'We develop residential and mixed-use spaces across Osaka.\nCreating lasting value through thoughtful, place-led design.',
       zh: '我們以大阪為中心，持續投入能為住宅與城市創造新價值的專案。\n從開發到營運皆一以貫之，打造能承接在地特色的空間。',
     }),
     topicsTitle: t({ ja: 'トピックス', en: 'Topics', zh: '最新消息' }),

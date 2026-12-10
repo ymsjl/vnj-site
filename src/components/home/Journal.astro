@@ -1,9 +1,8 @@
 ---
 import { useIntlayer } from 'astro-intlayer';
-import EntryLink from '../EntryLink.astro';
 import ProjectTimeline from './ProjectTimeline.astro';
 import { getNews } from '../../lib/content';
-import { path, type Locale } from '../../i18n/routing';
+import { type Locale } from '../../i18n/routing';
 
 interface Props {
   locale: Locale;
@@ -13,7 +12,6 @@ const { locale } = Astro.props;
 const site = useIntlayer('site', locale);
 const news = await getNews(locale);
 const projects = news.filter((entry) => entry.data.kind === 'project').slice(0, 8);
-const topics = news.filter((entry) => entry.data.kind === 'topic').slice(0, 4);
 ---
 
 <div class="wrap journal">
@@ -27,13 +25,6 @@ const topics = news.filter((entry) => entry.data.kind === 'topic').slice(0, 4);
     </div>
     <ProjectTimeline projects={projects} locale={locale} />
   </section>
-  <section id="topics" class="news" aria-labelledby="news-title">
-    <div class="section-head">
-      <h2 id="news-title" class="section-title">{site.topicsTitle}</h2>
-      <a class="text-link" href={`${path('/news/', locale)}#topics`}>{site.allTopics} <span class="arrow" aria-hidden="true">&nearr;</span></a>
-    </div>
-    <ul>{topics.map((entry) => <li><EntryLink entry={entry} locale={locale} variant="row" /></li>)}</ul>
-  </section>
 </div>
 
 <style>
@@ -45,15 +36,12 @@ const topics = news.filter((entry) => entry.data.kind === 'topic').slice(0, 4);
   .projects .section-title { font-weight: 500 }
   .projects-note { max-width: 28rem; color: var(--color-muted); font-size: .78rem; line-height: 1.7; text-align: right; text-wrap: balance; white-space: pre-line }
   .projects ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px }
-  .news { align-self: start; background: none; padding: 0; margin-block: 0 }
-  .news ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px }
   @media (max-width: 960px) {
     .journal { grid-template-columns: minmax(0, 1fr) }
   }
   @media (max-width: 670px) {
     .projects-head { align-items: start }
     .projects-note { max-width: 20rem; flex-basis: 100%; text-align: left }
-    .news ul { grid-template-columns: minmax(0, 1fr) }
     .projects ul { gap: 16px }
   }
   @media (max-width: 350px) {

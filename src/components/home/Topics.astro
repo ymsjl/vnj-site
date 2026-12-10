@@ -1,0 +1,34 @@
+---
+import { useIntlayer } from 'astro-intlayer';
+import EntryLink from '../EntryLink.astro';
+import { path, type Locale } from '../../i18n/routing';
+import { getNews } from '../../lib/content';
+
+interface Props {
+  locale: Locale;
+}
+
+const {  locale } = Astro.props;
+const site = useIntlayer('site', locale);
+const news = await getNews(locale);
+
+const topics = news.filter((entry) => entry.data.kind === 'topic').slice(0, 4);
+---
+<div class="wrap">
+<section id="topics" class="news" aria-labelledby="news-title">
+  <div class="section-head">
+    <h2 id="news-title" class="section-title">{site.topicsTitle}</h2>
+    <a class="text-link" href={`${path('/news/', locale)}#topics`}>{site.allTopics} <span class="arrow" aria-hidden="true">&nearr;</span></a>
+  </div>
+  <ul>{topics.map((entry) => <li><EntryLink entry={entry} locale={locale} variant="row" /></li>)}</ul>
+</section>
+</div>
+
+<style>
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 18px; flex-wrap: wrap; margin-bottom: 10px }
+  .news { align-self: start; background: none; padding: 0; margin-block: 0 }
+  .news ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px }
+  @media (max-width: 670px) {
+    .news ul { grid-template-columns: minmax(0, 1fr) }
+  }
+</style>
