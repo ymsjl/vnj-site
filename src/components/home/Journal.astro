@@ -14,11 +14,10 @@ const news = await getNews(locale);
 const projects = news.filter((entry) => entry.data.kind === 'project').slice(0, 8);
 ---
 
-<div class="wrap journal">
+<div class="wrap journal section">
   <section class="projects" id="projects" aria-labelledby="projects-title">
     <div class="section-head projects-head">
       <div class="projects-leading">
-        <p class="projects-kicker" lang="en">{site.projectsKicker}</p>
         <h2 id="projects-title" class="section-title">{site.projectsTitle}</h2>
       </div>
       <p class="projects-note">{site.projectsNote}</p>
@@ -28,12 +27,14 @@ const projects = news.filter((entry) => entry.data.kind === 'project').slice(0, 
 </div>
 
 <style>
-  .journal { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); padding-block: clamp(35px, 5vw, 80px) }
-  .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 18px; flex-wrap: wrap; margin-bottom: 10px }
-  .projects-head { align-items: end; margin-bottom: clamp(20px, 3vw, 38px) }
+  .journal { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); }
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 18px; flex-wrap: wrap; margin-bottom: 48px; padding-bottom: 28px; border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 25%, transparent) }
+  .projects-head {
+    align-items: end;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
   .projects-leading { display: grid; gap: 10px }
-  .projects-kicker { color: var(--color-muted); font-size: .68rem; font-weight: 500; letter-spacing: .11em; line-height: 1.4 }
-  .projects .section-title { font-weight: 500 }
   .projects-note { max-width: 28rem; color: var(--color-muted); font-size: .78rem; line-height: 1.7; text-align: right; text-wrap: balance; white-space: pre-line }
   .projects ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px }
   @media (max-width: 960px) {

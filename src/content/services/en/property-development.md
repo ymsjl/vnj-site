@@ -5,7 +5,8 @@ order: 1
 card: "https://www.vnj.jp/wp-content/uploads/2026/03/s01.jpg"
 hero: "https://www.vnj.jp/wp-content/uploads/2026/02/mujin-top.jpg"
 sections:
-  - heading: "Maximizing revenue and asset value\nthrough the execution power of development × operations"
+  - heading: "Maximizing revenue and asset value through the execution power of development × operations"
+    headingPlacement: "kicker"
     paragraphs:
       - "Our development business is defined by real estate projects designed with future growth and profitability in mind.\nWe plan each project not only based on acquisition conditions, but with operations in view—aiming to enhance long-term asset value."
       - "Our primary focus area is central Osaka. Based on location characteristics and demand trends, we design the optimal use, scale, and target segment for each project. With a strong focus on hotels, we also handle a broad range of income-producing properties and land and buildings with development potential."

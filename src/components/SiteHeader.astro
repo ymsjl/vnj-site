@@ -13,6 +13,7 @@ interface Props {
   alternates: Partial<Record<Locale, string>>;
   overlay?: boolean;
   showProjects?: boolean;
+  showHomeSections?: boolean;
 }
 
 const {
@@ -20,22 +21,27 @@ const {
   alternates,
   overlay = false,
   showProjects = false,
+  showHomeSections = false,
 } = Astro.props;
 const site = useIntlayer("site", locale);
 const short: Record<Locale, string> = { ja: "JA", en: "EN", zh: "中文" };
-const links = [
-  { href: path("/about/", locale), label: site.nav.company },
-  { href: `${path("/", locale)}#service`, label: site.nav.businesses },
-  ...(showProjects
-    ? [{ href: `${path("/", locale)}#projects`, label: site.nav.projects }]
-    : []),
-  { href: `${path("/news/", locale)}#topics`, label: site.nav.news },
-  {
-    href: path("/contact/", locale),
-    label: site.nav.contact,
-    desktopOnly: true,
-  },
-];
+const links = showHomeSections
+  ? [
+      { href: `${path("/", locale)}#home`, label: site.nav.home },
+      { href: `${path("/", locale)}#about`, label: site.nav.about },
+      { href: `${path("/", locale)}#service`, label: site.nav.businesses },
+      { href: `${path("/", locale)}#topics`, label: site.nav.news },
+      { href: `${path("/", locale)}#projects`, label: site.nav.projects },
+      { href: `${path("/", locale)}#company`, label: site.nav.company },
+      { href: `${path("/", locale)}#contact`, label: site.nav.contact },
+    ]
+  : [
+      { href: `${path("/", locale)}#service`, label: site.nav.businesses },
+      ...(showProjects
+        ? [{ href: `${path("/", locale)}#projects`, label: site.nav.projects }]
+        : []),
+      { href: `${path("/news/", locale)}#topics`, label: site.nav.news },
+    ];
 ---
 
 <header class:list={["site-header", { overlay }]}>
@@ -72,6 +78,20 @@ const links = [
   </div>
 </header>
 
+<script is:inline>
+  (() => {
+    const header = document.querySelector(".site-header.overlay");
+    if (!header) return;
+
+    const update = () => {
+      header.classList.toggle("is-scrolled", window.scrollY > 24);
+    };
+
+    addEventListener("scroll", update, { passive: true });
+    update();
+  })();
+</script>
+
 <style>
   .site-header {
     position: relative;
@@ -80,6 +100,14 @@ const links = [
   .site-header.overlay {
     position: absolute;
     inset: 0 0 auto;
+  }
+  .site-header.overlay.is-scrolled {
+    position: fixed;
+    background: color-mix(in srgb, var(--color-light) 78%, transparent);
+    backdrop-filter: blur(16px) saturate(1.15);
+    -webkit-backdrop-filter: blur(16px) saturate(1.15);
+    border-bottom: 1px solid
+      color-mix(in srgb, var(--color-ink) 12%, transparent);
   }
   .bar {
     display: grid;

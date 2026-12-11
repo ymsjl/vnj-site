@@ -1,0 +1,110 @@
+---
+import { useIntlayer } from "astro-intlayer";
+import { getServices, slugOf } from "../../lib/content";
+import { path, type Locale } from "../../i18n/routing";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const site = useIntlayer("site", locale);
+const services = await getServices(locale);
+---
+
+<section id="service" class="services section" aria-labelledby="service-title">
+  <h2 id="service-title" class="section-title service-section-title">
+    {site.servicesTitle}
+  </h2>
+  <ul>
+    {services.map((service) => (
+      <li>
+        <a
+          class="service-link"
+          href={path(`/service/${slugOf(service.id)}/`, locale)}
+        >
+          <img
+            src={service.data.card}
+            width="824"
+            height="618"
+            loading="lazy"
+            decoding="async"
+            alt=""
+          />
+          <div class="service-copy">
+            <h3>{service.data.title}</h3>
+            <span class="arrow" aria-hidden="true">
+              &nearr;
+            </span>
+            <p class="service-subtitle">{service.data.subtitle}</p>
+          </div>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .services {
+    width: min(1240px, calc(100% - var(--gutter) * 2));
+    margin-inline: auto;
+  }
+  .service-section-title {
+    margin-bottom: 48px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 25%, transparent);
+  }
+  .services ul {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(28px, 4vw, 52px) 10px;
+  }
+  .service-link {
+    display: block;
+  }
+  .service-link img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+  .service-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 16px;
+    padding-top: 11px;
+  }
+  .service-link h3 {
+    grid-column: 1;
+    font-size: clamp(1rem, 1.6vw, 1.18rem);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+  }
+  .service-link .arrow {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    margin-top: 0.18rem;
+  }
+  .service-subtitle {
+    grid-column: 1 / -1;
+    color: var(--color-muted);
+    font-size: 0.68rem;
+    line-height: 1.45;
+  }
+  @media (hover: hover) {
+    .service-link:hover {
+      color: var(--color-accent);
+    }
+  }
+  @media (max-width: 670px) {
+    .services ul {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .service-copy {
+      column-gap: 10px;
+    }
+  }
+</style>

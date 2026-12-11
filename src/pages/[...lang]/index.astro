@@ -1,19 +1,38 @@
 ---
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import Hero from '../../components/home/Hero.astro';
-import Topics from '../../components/home/Topics.astro';
-import Businesses from '../../components/home/Businesses.astro';
-import Journal from '../../components/home/Journal.astro';
-import { alternatesFor, localeStaticPaths, type Locale } from '../../i18n/routing';
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import Hero from "../../components/home/Hero.astro";
+import HorizontalStrategyList from "../../components/HorizontalStrategyList.astro";
+import Topics from "../../components/home/Topics.astro";
+import Journal from "../../components/home/Journal.astro";
+import Services from "../../components/home/Services.astro";
+import CompanyProfile from "../../components/CompanyProfile.astro";
+import ContactSection from "../../components/ContactSection.astro";
+import HomeCity from "../../components/home/HomeCity.astro";
+
+import {
+  alternatesFor,
+  localeStaticPaths,
+  type Locale,
+} from "../../i18n/routing";
 
 export const getStaticPaths = localeStaticPaths;
 
 const { locale } = Astro.props as { locale: Locale };
 ---
 
-<BaseLayout locale={locale} alternates={alternatesFor('/')} overlayHeader showProjects>
+<BaseLayout
+  locale={locale}
+  alternates={alternatesFor("/")}
+  overlayHeader
+  showProjects
+  showHomeSections
+>
   <Hero locale={locale} />
-  <Businesses locale={locale} />
+  <HorizontalStrategyList locale={locale} />
+  <Services locale={locale} />
   <Topics locale={locale} />
+
   <Journal locale={locale} />
+  <CompanyProfile locale={locale} />
+  <ContactSection locale={locale} idPrefix="contact" />
 </BaseLayout>

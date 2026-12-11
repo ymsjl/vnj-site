@@ -1,0 +1,139 @@
+---
+import cityBackground from "../../assets/about-city-background.webp";
+import cityWest from "../../assets/about-city-west.webp";
+import cityCenter from "../../assets/about-city-center.webp";
+---
+
+<section class="home-city about-city" data-home-city aria-hidden="true">
+  <div class="about-city__scene">
+    <div class="about-city__distance">
+      <img
+        class="about-city__layer about-city__background"
+        src={cityBackground.src}
+        width={cityBackground.width}
+        height={cityBackground.height}
+        alt=""
+        decoding="async"
+      />
+      <img
+        class="about-city__layer about-city__west"
+        src={cityWest.src}
+        width={cityWest.width}
+        height={cityWest.height}
+        alt=""
+        decoding="async"
+      />
+      <img
+        class="about-city__layer about-city__center"
+        src={cityCenter.src}
+        width={cityCenter.width}
+        height={cityCenter.height}
+        alt=""
+        decoding="async"
+      />
+    </div>
+    <img
+      class="about-city__layer about-city__foreground"
+      src={cityBackground.src}
+      width={cityBackground.width}
+      height={cityBackground.height}
+      alt=""
+      decoding="async"
+    />
+  </div>
+</section>
+
+<style>
+  .home-city {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    width: 100%;
+    height: clamp(360px, 29.28vw, 498px);
+  }
+  .about-city__scene {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1980 / 707;
+    transform-origin: 50% 70%;
+    transform: scale(var(--zoom, 1));
+  }
+  .about-city__distance {
+    position: absolute;
+    inset: 0;
+    transform-origin: 50% 70%;
+    transform: scaleY(var(--distance-rise, 1));
+  }
+  .about-city__layer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+  }
+  .about-city__background {
+    clip-path: inset(0 0 29.9% 0);
+  }
+  .about-city__foreground {
+    clip-path: inset(69.9% 0 0);
+  }
+  .about-city__west {
+    transform-origin: 50% 46.11%;
+    transform: scaleY(var(--west-rise, 1));
+  }
+  .about-city__center {
+    transform-origin: 50% 65.06%;
+    transform: scaleY(var(--center-rise, 1));
+  }
+</style>
+
+<script>
+  const city = document.querySelector<HTMLElement>("[data-home-city]");
+  const scene = city?.querySelector<HTMLElement>(".about-city__scene");
+
+  if (city && scene) {
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const clamp = (value: number) => Math.max(0, Math.min(1, value));
+    const ease = (value: number) => value * value * (3 - 2 * value);
+
+    const draw = () => {
+      const rect = city.getBoundingClientRect();
+      const progress = clamp(
+        (innerHeight - rect.top) /
+          Math.max(1, innerHeight + rect.height * 0.35),
+      );
+      const opening = ease(progress);
+      scene.style.setProperty("--zoom", String(1.14 - 0.14 * opening));
+      scene.style.setProperty(
+        "--distance-rise",
+        String(1 - 0.06 * (1 - opening)),
+      );
+      scene.style.setProperty(
+        "--west-rise",
+        String(1 - 0.24 * (1 - ease(clamp((progress - 0.04) / 0.96)))),
+      );
+      scene.style.setProperty(
+        "--center-rise",
+        String(1 - 0.15 * (1 - ease(clamp((progress - 0.16) / 0.84)))),
+      );
+    };
+
+    const updateMotion = () => {
+      if (motion.matches) {
+        removeEventListener("scroll", draw);
+        removeEventListener("resize", draw);
+        scene.removeAttribute("style");
+      } else {
+        addEventListener("scroll", draw, { passive: true });
+        addEventListener("resize", draw);
+        draw();
+      }
+    };
+
+    motion.addEventListener("change", updateMotion);
+    updateMotion();
+  }
+</script>

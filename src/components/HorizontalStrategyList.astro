@@ -1,0 +1,181 @@
+---
+import { getCompany } from "../lib/content";
+import { langAttr, type Locale } from "../i18n/routing";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const { data, original, langOf } = await getCompany(locale);
+const { about } = data;
+
+const lang = (value: string, source: string) =>
+  langAttr(langOf(value, source), locale);
+
+const items = [
+  {
+    title: "Core",
+    body: about.intro,
+    originalBody: original.about.intro,
+  },
+  {
+    title: "Value",
+    body: about.message.body,
+    originalBody: original.about.message.body,
+  },
+  {
+    title: "MISSION",
+    body: about.mission.body,
+    originalBody: original.about.mission.body,
+  },
+];
+---
+
+<section id="about" class="strategy-list section" aria-labelledby="strategy-title">
+  <div class="wrap">
+    <header class="strategy-header">
+      <h2
+        id="strategy-title"
+        class="strategy-title"
+        lang={lang(data.whoWeAre.title, original.whoWeAre.title)}
+      >
+        {data.whoWeAre.title}
+      </h2>
+      <p
+        class="strategy-description"
+        lang={lang(data.whoWeAre.body, original.whoWeAre.body)}
+      >
+        {data.whoWeAre.body}
+      </p>
+    </header>
+
+    <div class="strategy-grid">
+      {items.map((item) => (
+        <article class="strategy-item">
+          <h3>{item.title}</h3>
+          <p lang={lang(item.body, item.originalBody)}>{item.body}</p>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .strategy-list {
+    width: 100%;
+  }
+
+  .strategy-kicker {
+    display: flex;
+    align-items: center;
+    gap: clamp(16px, 2vw, 28px);
+    margin-bottom: clamp(24px, 3vw, 40px);
+    color: var(--color-muted);
+    font-size: clamp(0.78rem, 1vw, 0.9rem);
+    line-height: 1.75;
+  }
+
+  .strategy-kicker__line {
+    width: clamp(48px, 8vw, 96px);
+    height: 1px;
+    flex: none;
+    background: currentColor;
+    opacity: 0.45;
+  }
+
+  .strategy-header {
+    width: 100%;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: clamp(32px, 6vw, 72px);
+  }
+
+  .strategy-title {
+    flex: 0 1 38%;
+    max-width: 12em;
+    font-size: clamp(1.7rem, 3vw, 2.25rem);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+  }
+
+  .strategy-description {
+    flex: 1 1 62%;
+    max-width: 46em;
+    margin: 0;
+    color: var(--color-muted);
+    line-height: 1.85;
+    white-space: pre-line;
+    font-size: 0.875rem;
+  }
+
+  .strategy-grid {
+    display: grid;
+    margin-top: clamp(40px, 5vw, 64px);
+    border-top: 1px solid color-mix(in srgb, var(--color-ink) 20%, transparent);
+  }
+
+  .strategy-item {
+    position: relative;
+    display: flex;
+    min-height: clamp(220px, 18vw, 300px);
+    flex-direction: column;
+    padding-block: 28px 32px;
+  }
+
+  .strategy-item + .strategy-item {
+    border-top: 1px solid color-mix(in srgb, var(--color-ink) 20%, transparent);
+  }
+
+  .strategy-item h3 {
+    max-width: 10em;
+    padding-right: 56px;
+    font-size: clamp(1.5rem, 1.8vw, 1.875rem);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+  }
+
+  .strategy-item p {
+    max-width: 31em;
+    margin-top: 24px;
+    font-size: 0.875rem;
+    color: var(--color-muted);
+    line-height: 1.95;
+    white-space: pre-line;
+  }
+
+  @media (max-width: 767px) {
+    .strategy-header {
+      display: block;
+    }
+
+    .strategy-title {
+      max-width: 12em;
+    }
+
+    .strategy-description {
+      margin-top: 24px;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .strategy-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .strategy-item {
+      min-height: clamp(240px, 20vw, 320px);
+      padding: 32px clamp(24px, 3vw, 48px) 32px 0;
+    }
+
+    .strategy-item + .strategy-item {
+      padding-left: clamp(24px, 3vw, 48px);
+      border-top: 0;
+      border-left: 1px solid
+        color-mix(in srgb, var(--color-ink) 20%, transparent);
+    }
+  }
+</style>

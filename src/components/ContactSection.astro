@@ -1,0 +1,298 @@
+---
+import { useIntlayer } from "astro-intlayer";
+import type { Locale } from "../i18n/routing";
+import contactBackground from "../assets/service002.jpg";
+import HomeCity from "./home/HomeCity.astro";
+
+interface Props {
+  locale: Locale;
+  idPrefix?: string;
+}
+
+const { locale, idPrefix = "contact" } = Astro.props;
+const site = useIntlayer("site", locale);
+const page = site.contactPage;
+const endpoint = import.meta.env.PUBLIC_CONTACT_ENDPOINT || undefined;
+const titleId = `${idPrefix}-title`;
+
+const fields = [
+  {
+    name: "company",
+    label: page.company,
+    type: "text",
+    autocomplete: "organization",
+  },
+  { name: "name", label: page.name, type: "text", autocomplete: "name" },
+  { name: "email", label: page.email, type: "email", autocomplete: "email" },
+] as const;
+---
+
+<section
+  class="contact-section section wrap"
+  aria-labelledby={titleId}
+  id={idPrefix}
+>
+  <div class="contact-heading">
+    <h2 id={titleId} class="section-title">
+      {site.contact.title}
+    </h2>
+    <p class="contact-lead">{page.lead}</p>
+  </div>
+
+  <div class="contact-grid">
+    <div
+      class="contact-backdrop"
+      style={`--contact-bg: url("${contactBackground.src}")`}
+    >
+      <form
+        class="contact-form"
+        method="post"
+        action={endpoint}
+        data-endpoint={endpoint}
+        aria-label={String(page.formTitle)}
+        novalidate
+      >
+        {fields.map((field) => (
+          <label class="form-field">
+            <span class="label">{field.label}</span>
+            <input
+              name={field.name}
+              type={field.type}
+              autocomplete={field.autocomplete}
+              required
+              maxlength="400"
+            />
+          </label>
+        ))}
+        <label class="form-field">
+          <span class="label">{page.message}</span>
+          <textarea
+            name="message"
+            rows="4"
+            maxlength="2000"
+            required
+          ></textarea>
+        </label>
+        <input type="hidden" name="language" value={locale} />
+
+        <div class="form-actions">
+          <button class="submit button" type="submit" disabled={!endpoint}>
+            {page.submit}{" "}
+            <span class="arrow" aria-hidden="true">
+              &rarr;
+            </span>
+          </button>
+          <p
+            class="status text-sm font-semibold"
+            role="status"
+            aria-live="polite"
+          >
+            {!endpoint && page.unavailable}
+          </p>
+        </div>
+        <template data-message="sending">{page.sending}</template>
+        <template data-message="success">{page.success}</template>
+        <template data-message="error">{page.error}</template>
+      </form>
+    </div>
+  </div>
+</section>
+
+<style>
+  .contact-section {
+    padding-top: clamp(40px, 8vw, 120px);
+  }
+  .contact-heading {
+    display: flex;
+    align-items: end;
+    gap: 24px 48px;
+    margin-bottom: 48px;
+    padding-bottom: 28px;
+    border-bottom: 1px solid
+      color-mix(in srgb, var(--color-ink) 25%, transparent);
+  }
+  .contact-heading .section-title {
+    flex: 0 0 auto;
+  }
+  .contact-grid {
+    display: block;
+  }
+  .contact-backdrop {
+    min-height: clamp(420px, 48vw, 620px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: clamp(24px, 5vw, 72px);
+    background-image: var(--contact-bg);
+    background-size: cover;
+    background-position: center;
+  }
+  .contact-lead {
+    text-align: right;
+    line-height: 2;
+    color: var(--color-muted);
+    word-break: auto-phrase;
+    font-size: 0.875rem;
+  }
+  .contact-form {
+    display: block;
+    width: 80%;
+    padding: clamp(24px, 3vw, 40px);
+    background: #fff;
+    --form-label-width: 112px;
+    --form-field-gap: 24px;
+  }
+  .form-field {
+    display: grid;
+    grid-template-columns: var(--form-label-width) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--form-field-gap);
+    margin-bottom: 24px;
+  }
+  .label {
+    display: block;
+    padding-top: 7px;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  input,
+  textarea {
+    width: 100%;
+    min-height: 26px;
+    padding: 7px 16px;
+    border: 1px solid color-mix(in srgb, var(--color-ink) 35%, transparent);
+    border-radius: 0;
+    color: var(--color-ink);
+    background: transparent;
+    font: inherit;
+    transition:
+      border-color 180ms var(--ease),
+      background 180ms var(--ease);
+  }
+  textarea {
+    resize: vertical;
+    line-height: 1.8;
+  }
+  input:focus-visible,
+  textarea:focus-visible {
+    background: var(--color-light);
+    outline: 2px solid var(--color-ink);
+    outline-offset: 0;
+  }
+  input[aria-invalid="true"] {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 0;
+  }
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 24px;
+    margin-left: calc(var(--form-label-width) + var(--form-field-gap));
+  }
+  .submit {
+    justify-self: start;
+    color: var(--color-light);
+    background: var(--color-dark);
+    cursor: pointer;
+  }
+  .submit:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .status[data-state="error"] {
+    color: var(--color-accent);
+  }
+  @media (max-width: 670px) {
+    .contact-backdrop {
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+    }
+    .contact-form {
+      width: 100%;
+    }
+    .contact-heading {
+      align-items: start;
+      flex-direction: column;
+    }
+    .contact-lead {
+      text-align: left;
+    }
+    .form-field {
+      display: block;
+    }
+    .label {
+      display: block;
+      margin-bottom: 8px;
+      padding-top: 0;
+    }
+    .form-actions {
+      margin-left: 0;
+    }
+  }
+  @media (hover: hover) {
+    .submit:not(:disabled):hover {
+      background: var(--color-accent);
+      color: var(--color-light);
+    }
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>(
+    ".contact-section .contact-form",
+  );
+  const endpoint = form?.dataset.endpoint;
+
+  if (form && endpoint) {
+    const status = form.querySelector<HTMLElement>(".status")!;
+    const submit = form.querySelector<HTMLButtonElement>(".submit")!;
+    const show = (key: string) => {
+      status.dataset.state = key;
+      status.textContent =
+        form.querySelector<HTMLTemplateElement>(
+          `template[data-message="${key}"]`,
+        )?.content.textContent ?? "";
+    };
+    const validate = (control: HTMLInputElement | HTMLTextAreaElement) =>
+      control.setAttribute("aria-invalid", String(!control.checkValidity()));
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const required = [
+        ...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+          "[required]",
+        ),
+      ];
+      required.forEach(validate);
+      const firstInvalid = required.find((input) => !input.checkValidity());
+      if (firstInvalid) {
+        firstInvalid.focus();
+        return;
+      }
+
+      submit.disabled = true;
+      show("sending");
+      try {
+        const response = await fetch(endpoint, {
+          method: "POST",
+          body: new FormData(form),
+          headers: { Accept: "application/json" },
+        });
+        if (!response.ok) throw new Error(String(response.status));
+        form.reset();
+        show("success");
+      } catch {
+        show("error");
+      } finally {
+        submit.disabled = false;
+      }
+    });
+
+    form.addEventListener("input", (event) => {
+      const target = event.target as HTMLInputElement | HTMLTextAreaElement;
+      if (target.hasAttribute("aria-invalid")) validate(target);
+    });
+  }
+</script>

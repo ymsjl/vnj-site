@@ -1,123 +1,226 @@
 ---
-import { useIntlayer } from 'astro-intlayer';
-import { getCompany, getServices, slugOf } from '../../lib/content';
-import { langAttr, path, type Locale } from '../../i18n/routing';
+import { useIntlayer } from "astro-intlayer";
+import { getCompany } from "../../lib/content";
+import { langAttr, type Locale } from "../../i18n/routing";
 
 interface Props {
   locale: Locale;
 }
 
 const { locale } = Astro.props;
-const site = useIntlayer('site', locale);
+const site = useIntlayer("site", locale);
 const { data, original, langOf } = await getCompany(locale);
-const services = await getServices(locale);
 ---
 
-<div class="businesses">
+<div class="businesses section">
   <div class="wrap">
     <section id="about" class="about" aria-labelledby="about-title">
       <div>
-        <p class="eyebrow">WHO WE ARE</p>
-        <h2 id="about-title" class="section-title" lang={langAttr(langOf(data.whoWeAre.title, original.whoWeAre.title), locale)}>
+        <h2
+          id="about-title"
+          class="section-title"
+          lang={langAttr(
+            langOf(data.whoWeAre.title, original.whoWeAre.title),
+            locale,
+          )}
+        >
           {data.whoWeAre.title}
         </h2>
       </div>
       <div>
-        <p class="description" lang={langAttr(langOf(data.whoWeAre.body, original.whoWeAre.body), locale)}>{data.whoWeAre.body}</p>
-        <a class="text-link" href={path('/about/', locale)}>{site.aboutLink} <span class="arrow" aria-hidden="true">&nearr;</span></a>
+        <p
+          class="description"
+          lang={langAttr(
+            langOf(data.whoWeAre.body, original.whoWeAre.body),
+            locale,
+          )}
+        >
+          {data.whoWeAre.body}
+        </p>
       </div>
       <figure class="about-skyline" aria-hidden="true">
-        <svg class="about-skyline__drawing" viewBox="0 0 440 330" aria-hidden="true" focusable="false">
+        <svg
+          class="about-skyline__drawing"
+          viewBox="0 0 440 330"
+          aria-hidden="true"
+          focusable="false"
+        >
           <g class="tower tower--west">
-            <path d="M24 144H126V304H24zM36 132H114V144H36z" />
-            <path d="M45 166h18m15 0h18M45 189h18m15 0h18M45 212h18m15 0h18M45 235h18m15 0h18M45 258h18m15 0h18" />
-            <path d="M62 276h26v28H62zM75 144v132" />
+            <path d="M24 168H112V304H24zM38 152H98V168H38z" />
+            <path d="M42 188h14v14H42zM70 188h14v14H70zM42 218h14v14H42zM70 218h14v14H70zM42 248h14v14H42zM70 248h14v14H70z" />
           </g>
           <g class="tower tower--middle">
-            <path d="M118 82H220V304H118zM135 66H203V82H135zM155 48H183V66H155z" />
-            <path d="M139 106v174m30-174v174m30-174v174M118 128h102M118 153h102M118 178h102M118 203h102M118 228h102M118 253h102" />
-            <path d="M155 276h28v28h-28z" />
+            <path d="M104 92H188V304H104zM118 76H174V92H118z" />
+            <path d="M122 112h14v14h-14zM156 112h14v14h-14zM122 142h14v14h-14zM156 142h14v14h-14zM122 172h14v14h-14zM156 172h14v14h-14zM122 202h14v14h-14zM156 202h14v14h-14zM122 232h14v14h-14zM156 232h14v14h-14z" />
           </g>
           <g class="tower tower--east">
-            <path d="M210 34H320V304H210zM230 18H300V34H230zM250 6H280V18H250z" />
-            <path d="M235 58v220m30-220v220m30-220v220M210 84h110M210 114h110M210 144h110M210 174h110M210 204h110M210 234h110M210 264h110" />
-            <path d="M250 280h30v24h-30z" />
+            <path d="M184 38H278V304H184zM198 22H264V38H198zM220 8H242V22H220z" />
+            <path d="M202 58h16v14h-16zM244 58h16v14h-16zM202 88h16v14h-16zM244 88h16v14h-16zM202 118h16v14h-16zM244 118h16v14h-16zM202 148h16v14h-16zM244 148h16v14h-16zM202 178h16v14h-16zM244 178h16v14h-16zM202 208h16v14h-16zM244 208h16v14h-16zM202 238h16v14h-16zM244 238h16v14h-16z" />
           </g>
           <g class="tower tower--eastmost">
-            <path d="M312 164H416V304H312zM326 148H402V164H326z" />
-            <path d="M335 186v92m20-92v92m20-92v92m20-92v92M312 208h104M312 232h104M312 256h104" />
-            <path d="M351 276h26v28h-26z" />
+            <path d="M274 128H340V304H274zM288 112H326V128H288z" />
+            <path d="M292 148h12v12h-12zM318 148h12v12h-12zM292 178h12v12h-12zM318 178h12v12h-12zM292 208h12v12h-12zM318 208h12v12h-12zM292 238h12v12h-12zM318 238h12v12h-12z" />
+          </g>
+          <g class="stadium">
+            <path d="M96 304V272C96 244 126 226 168 226H286C340 226 376 248 376 276V304H96z" />
+            <path d="M116 278C130 260 152 244 178 244H294C322 244 344 256 358 278" />
+            <path d="M132 304V274M164 304V254M198 304V248M234 304V244M270 304V248M306 304V254M340 304V274" />
           </g>
           <path class="about-skyline__baseline" d="M8 304H432" />
         </svg>
       </figure>
     </section>
-    <section id="service" class="services" aria-labelledby="service-title">
-      <h2 id="service-title" class="sr-only">{site.servicesTitle}</h2>
-      <ul>
-        {
-          services.map((service) => (
-            <li>
-              <a class="service-link" href={path(`/service/${slugOf(service.id)}/`, locale)}>
-                <img src={service.data.card} width="824" height="618" loading="lazy" decoding="async" alt="" />
-                <div class="service-copy">
-                  <h3>{service.data.title}</h3>
-                  <span class="arrow" aria-hidden="true">&nearr;</span>
-                  <p class="service-subtitle">{service.data.subtitle}</p>
-                </div>
-              </a>
-            </li>
-          ))
-        }
-      </ul>
-    </section>
   </div>
 </div>
 
 <style>
-  .businesses { padding-block: clamp(40px, 6vw, 88px); background: var(--color-paper) }
-  .businesses > .wrap { width: min(1450px, calc(100% - 24px)); display: grid; gap: clamp(40px, 5vw, 64px) }
-  .about { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, .48fr) minmax(280px, .56fr); align-items: end; gap: 28px clamp(36px, 4vw, 64px); padding-block: clamp(80px, 12vw, 176px) }
-  .about::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 100vw; height: 1px; background: color-mix(in srgb, var(--color-ink) 18%, transparent); transform: translateX(-50%) }
-  .about .eyebrow { margin-bottom: clamp(16px, 2vw, 26px); color: var(--color-accent); font-size: .7rem; letter-spacing: .14em }
-  .about h2 { max-width: 12em; white-space: pre-line; font-size: clamp(2.25rem, 4vw, 3.5rem); font-weight: 500; line-height: 1.06; letter-spacing: -.055em }
-  .about > div:nth-child(2) { padding-bottom: 2px }
-  .description { max-width: 34em; font-size: clamp(.78rem, 1vw, .9rem); line-height: 1.75; color: var(--color-muted); white-space: pre-line }
-  .about .text-link { margin-top: 12px }
-  .about-skyline { display: flex; width: 100%; align-items: end; justify-content: end; color: color-mix(in srgb, var(--color-ink) 58%, transparent) }
-  .about-skyline__drawing { display: block; width: 100%; height: auto; overflow: visible }
-  .about-skyline__drawing .tower { fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: miter; vector-effect: non-scaling-stroke }
-  .about-skyline__drawing .tower--west { opacity: .52 }
-  .about-skyline__drawing .tower--middle { opacity: .76 }
-  .about-skyline__drawing .tower--east { opacity: 1 }
-  .about-skyline__drawing .tower--eastmost { opacity: .64 }
-  .about-skyline__baseline { fill: none; stroke: var(--color-accent); stroke-width: 1; stroke-linecap: round; opacity: .45; vector-effect: non-scaling-stroke }
-  .services ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(28px, 4vw, 52px) 10px }
-  .service-link { display: block }
-  .service-link img { display: block; width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover }
-  .service-copy { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding-top: 11px }
-  .service-link h3 { grid-column: 1; font-size: clamp(1rem, 1.6vw, 1.18rem); font-weight: 500; line-height: 1.25; letter-spacing: -.025em }
-  .service-link .arrow { grid-column: 2; grid-row: 1; align-self: start; margin-top: .18rem }
-  .service-subtitle { grid-column: 1 / -1; color: var(--color-muted); font-size: .68rem; line-height: 1.45 }
-  @media (hover: hover) {
-    .service-link:hover { color: var(--color-accent) }
+  .businesses {
+    background: var(--color-paper);
+  }
+  .businesses > .wrap {
+    width: min(1240px, calc(100% - var(--gutter) * 2));
+    display: grid;
+    gap: clamp(40px, 5vw, 64px);
+  }
+  .about {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 0.72fr);
+    align-items: end;
+    gap: 28px clamp(36px, 4vw, 64px);
+  }
+  .about > div:first-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .about h2 {
+    max-width: 12em;
+    white-space: pre-line;
+    font-size: clamp(2.25rem, 4vw, 3.5rem);
+    font-weight: 500;
+    line-height: 1.06;
+    letter-spacing: -0.055em;
+  }
+  .about > div:nth-child(2) {
+    grid-column: 1;
+    grid-row: 2;
+    max-width: 34rem;
+    padding-bottom: 2px;
+  }
+  .description {
+    max-width: 34em;
+    font-size: clamp(0.78rem, 1vw, 0.9rem);
+    line-height: 1.75;
+    color: var(--color-muted);
+    white-space: pre-line;
+  }
+  .about .text-link {
+    margin-top: 12px;
+  }
+  .about-skyline {
+    display: flex;
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    width: 100%;
+    align-items: end;
+    justify-content: end;
+    color: color-mix(in srgb, var(--color-ink) 58%, transparent);
+  }
+  .about-skyline__drawing {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .about-skyline__drawing .tower {
+    fill: color-mix(in srgb, var(--color-ink) 8%, var(--color-paper));
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: miter;
+    vector-effect: non-scaling-stroke;
+  }
+  .about-skyline__drawing .tower--west {
+    opacity: 0.72;
+  }
+  .about-skyline__drawing .tower--middle {
+    opacity: 0.86;
+  }
+  .about-skyline__drawing .tower--east {
+    opacity: 1;
+  }
+  .about-skyline__drawing .tower--eastmost {
+    opacity: 0.78;
+  }
+  .about-skyline__drawing .stadium {
+    fill: color-mix(in srgb, var(--color-accent) 12%, var(--color-paper));
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0.48;
+    vector-effect: non-scaling-stroke;
+  }
+  .about-skyline__baseline {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 1;
+    stroke-linecap: round;
+    opacity: 0.45;
+    vector-effect: non-scaling-stroke;
   }
   @media (max-width: 1050px) {
-    .about { grid-template-columns: minmax(0, 1fr) minmax(280px, .7fr); align-items: center }
-    .about > div:first-child { grid-column: 1; grid-row: 1 }
-    .about > div:nth-child(2) { grid-column: 1; grid-row: 2; align-self: start }
-    .about-skyline { grid-column: 2; grid-row: 1 / span 2 }
+    .about {
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 0.7fr);
+      align-items: center;
+    }
+    .about > div:first-child {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .about > div:nth-child(2) {
+      grid-column: 1;
+      grid-row: 2;
+      align-self: start;
+    }
+    .about-skyline {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+    }
   }
   @media (max-width: 670px) {
-    .businesses { padding-block: 38px 48px }
-    .businesses > .wrap { gap: 36px }
-    .about { grid-template-columns: minmax(0, 1fr); gap: 22px; padding-block: 48px }
-    .about > div:first-child { grid-column: 1; grid-row: 1 }
-    .about > div:nth-child(2) { grid-column: 1; grid-row: 2 }
-    .about h2 { max-width: none; font-size: clamp(1.85rem, 9vw, 2.5rem) }
-    .description { max-width: 32em; font-size: .93rem; line-height: 1.75 }
-    .about-skyline { grid-column: 1; grid-row: 3; width: min(100%, 460px); justify-self: end; margin-top: 12px }
-    .services ul { grid-template-columns: minmax(0, 1fr) }
-    .service-copy { column-gap: 10px }
+    .businesses {
+    }
+    .businesses > .wrap {
+      gap: 36px;
+    }
+    .about {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 22px;
+    }
+    .about > div:first-child {
+      grid-column: 1;
+      grid-row: 1;
+    }
+    .about > div:nth-child(2) {
+      grid-column: 1;
+      grid-row: 2;
+    }
+    .about h2 {
+      max-width: none;
+      font-size: clamp(1.85rem, 9vw, 2.5rem);
+    }
+    .description {
+      max-width: 32em;
+      font-size: 0.93rem;
+      line-height: 1.75;
+    }
+    .about-skyline {
+      grid-column: 1;
+      grid-row: 3;
+      width: min(100%, 460px);
+      justify-self: end;
+      margin-top: 12px;
+    }
   }
 </style>

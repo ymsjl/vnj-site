@@ -1,0 +1,120 @@
+---
+import { useIntlayer } from "astro-intlayer";
+import { getCompany } from "../lib/content";
+import { langAttr, type Locale } from "../i18n/routing";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const site = useIntlayer("site", locale);
+const { data, original, langOf } = await getCompany(locale);
+const { about } = data;
+
+const lang = (value: string, source: string) =>
+  langAttr(langOf(value, source), locale);
+const detailLines = (value: string) => value.split("\n");
+const detailLabel = (line: string) => line.match(/^([^:：]+[：:])\s*(.*)$/);
+const serviceItems = (value: string) =>
+  value
+    .split("\n")
+    .map((item) => item.replace(/^・/, "").trim())
+    .filter(Boolean);
+---
+
+<section id="company" class="profile-section" aria-labelledby="profile-title">
+  <div class="wrap">
+    <h2 id="profile-title" class="section-title">
+      {site.about.profile}
+    </h2>
+    <dl class="profile-list">
+      {about.profile.map((row, index) => {
+        if (index === 1) {
+          const lines = detailLines(row.value);
+          return (
+            <>
+              <div class="profile-row">
+                <dt
+                  lang={lang(
+                    row.label,
+                    original.about.profile[index]?.label ?? "",
+                  )}
+                >
+                  {row.label}
+                </dt>
+                <dd>{lines[0]}</dd>
+              </div>
+              {lines.slice(1).map((line) => {
+                const match = detailLabel(line);
+                return (
+                  <div class="profile-row">
+                    <dt>{match?.[1].replace(/[：:]$/, "")}</dt>
+                    <dd>{match?.[2] ?? line}</dd>
+                  </div>
+                );
+              })}
+            </>
+          );
+        }
+        return (
+          <div
+            class:list={["profile-row", { "profile-row-wide": index === 7 }]}
+          >
+            <dt
+              lang={lang(row.label, original.about.profile[index]?.label ?? "")}
+            >
+              {row.label}
+            </dt>
+            <dd
+              lang={lang(row.value, original.about.profile[index]?.value ?? "")}
+            >
+              {index === 6 ? serviceItems(row.value).join(" | ") : row.value}
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
+  </div>
+</section>
+
+<style>
+  .profile-section {
+    position: relative;
+    overflow: hidden;
+  }
+  .profile-section .section-title {
+    margin-bottom: clamp(28px, 4vw, 48px);
+    font-weight: 500;
+  }
+  .profile-list {
+    display: grid;
+  }
+  .profile-row {
+    display: grid;
+    gap: 4px;
+    padding-block: 12px;
+    border-top: 1px solid color-mix(in srgb, var(--color-ink) 18%, transparent);
+  }
+  .profile-row:last-child {
+    border-bottom: 1px solid
+      color-mix(in srgb, var(--color-ink) 18%, transparent);
+  }
+  .profile-row dt {
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .profile-row dd {
+    font-size: 0.875rem;
+    line-height: 1.75;
+    color: var(--color-muted);
+  }
+  @media (min-width: 768px) {
+    .profile-list {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    }
+    .profile-row-wide {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

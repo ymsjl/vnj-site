@@ -1,12 +1,11 @@
 ---
-import { Font } from 'astro:assets';
-import { ClientRouter } from 'astro:transitions';
-import { useIntlayer } from 'astro-intlayer';
-import '../styles/global.css';
-import SiteHeader from '../components/SiteHeader.astro';
-import ContactBand from '../components/ContactBand.astro';
-import SiteFooter from '../components/SiteFooter.astro';
-import { defaultLocale, htmlLang, type Locale } from '../i18n/routing';
+import { Font } from "astro:assets";
+import { ClientRouter } from "astro:transitions";
+import { useIntlayer } from "astro-intlayer";
+import "../styles/global.css";
+import SiteHeader from "../components/SiteHeader.astro";
+import SiteFooter from "../components/SiteFooter.astro";
+import { defaultLocale, htmlLang, type Locale } from "../i18n/routing";
 
 interface Props {
   locale: Locale;
@@ -18,13 +17,22 @@ interface Props {
   overlayHeader?: boolean;
   ogImage?: string;
   showProjects?: boolean;
-  /** 联系页本身不需要底部的联系区块。 */
-  contactBand?: boolean;
+  showHomeSections?: boolean;
   projectTransitions?: boolean;
 }
 
-const { locale, alternates, title, description, overlayHeader = false, showProjects = false, ogImage, contactBand = true, projectTransitions = false } = Astro.props;
-const site = useIntlayer('site', locale);
+const {
+  locale,
+  alternates,
+  title,
+  description,
+  overlayHeader = false,
+  showProjects = false,
+  showHomeSections = false,
+  ogImage,
+  projectTransitions = false,
+} = Astro.props;
+const site = useIntlayer("site", locale);
 const pageTitle = title ? `${title} | VNJ` : String(site.meta.title);
 const pageDescription = description ?? String(site.meta.description);
 const canonical = new URL(alternates[locale] ?? Astro.url.pathname, Astro.site);
@@ -38,12 +46,20 @@ const canonical = new URL(alternates[locale] ?? Astro.url.pathname, Astro.site);
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
     <link rel="canonical" href={canonical} />
-    {
-      Object.entries(alternates).map(([code, href]) => (
-        <link rel="alternate" hreflang={htmlLang[code as Locale]} href={new URL(href, Astro.site)} />
-      ))
-    }
-    {alternates[defaultLocale] && <link rel="alternate" hreflang="x-default" href={new URL(alternates[defaultLocale], Astro.site)} />}
+    {Object.entries(alternates).map(([code, href]) => (
+      <link
+        rel="alternate"
+        hreflang={htmlLang[code as Locale]}
+        href={new URL(href, Astro.site)}
+      />
+    ))}
+    {alternates[defaultLocale] && (
+      <link
+        rel="alternate"
+        hreflang="x-default"
+        href={new URL(alternates[defaultLocale], Astro.site)}
+      />
+    )}
     <meta property="og:type" content="website" />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDescription} />
@@ -52,14 +68,29 @@ const canonical = new URL(alternates[locale] ?? Astro.url.pathname, Astro.site);
     <Font cssVariable="--font-schibsted" preload />
     {projectTransitions && <ClientRouter fallback="none" />}
     <slot name="head" />
+    <style is:global>
+      #main {
+        --section-gap: clamp(64px, 10vw, 160px);
+      }
+      #main > .section:not(:last-child) {
+        margin-bottom: var(--section-gap);
+      }
+    </style>
   </head>
   <body id="top">
-    <a class="skip" href="#main">{site.skip}</a>
-    <SiteHeader locale={locale} alternates={alternates} overlay={overlayHeader} showProjects={showProjects} />
+    <a class="skip" href="#main">
+      {site.skip}
+    </a>
+    <SiteHeader
+      locale={locale}
+      alternates={alternates}
+      overlay={overlayHeader}
+      showProjects={showProjects}
+      showHomeSections={showHomeSections}
+    />
     <main id="main" tabindex="-1">
       <slot />
     </main>
-    {contactBand && <ContactBand locale={locale} />}
     <SiteFooter locale={locale} />
   </body>
 </html>

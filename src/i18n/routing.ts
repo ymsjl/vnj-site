@@ -21,7 +21,7 @@ export const localeFromParam = (param: string | undefined): Locale => {
 
 export const localeStaticPaths = () => locales.map((locale) => ({ params: { lang: langParam(locale) }, props: { locale } }));
 
-/** 生成带语言前缀、以斜杠结尾的站内路径，例如 path('/about/', 'en') → '/en/about/'。 */
+/** 生成带语言前缀、以斜杠结尾的站内路径，例如 path('/news/', 'en') → '/en/news/'。 */
 export const path = (target: string, locale: Locale) => {
   const url = getLocalizedUrl(target, locale) as string;
   const [pathname, hash] = url.split('#');

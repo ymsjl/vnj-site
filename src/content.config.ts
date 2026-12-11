@@ -32,6 +32,7 @@ const services = defineCollection({
       .array(
         z.object({
           heading: z.string(),
+          headingPlacement: z.enum(['right', 'kicker']).optional().default('right'),
           paragraphs: z.array(z.string()),
           image: z.url().optional(),
           lang: locale,

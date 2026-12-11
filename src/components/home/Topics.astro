@@ -14,7 +14,7 @@ const news = await getNews(locale);
 const topics = news.filter((entry) => entry.data.kind === 'topic').slice(0, 4);
 ---
 
-<div class="wrap">
+<div class="wrap section">
   <section id="topics" class="news" aria-labelledby="news-title">
     <div class="section-head">
       <h2 id="news-title" class="section-title">{site.topicsTitle}</h2>
@@ -25,9 +25,9 @@ const topics = news.filter((entry) => entry.data.kind === 'topic').slice(0, 4);
 </div>
 
 <style>
-  .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 18px; flex-wrap: wrap; margin-bottom: 10px }
-  .news { align-self: start; background: none; padding: 0; margin-block: 0 }
-  .news ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px }
+  .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 6px 18px; flex-wrap: wrap; margin-bottom: 48px; padding-bottom: 28px; border-bottom: 1px solid color-mix(in srgb, var(--color-ink) 25%, transparent) }
+  .news { align-self: start; background: none; padding: 0; margin: 0 }
+  .news ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; row-gap: 24px }
   @media (max-width: 670px) {
     .news ul { grid-template-columns: minmax(0, 1fr) }
   }

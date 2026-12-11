@@ -21,10 +21,12 @@ const siteContent = {
     primaryNav: t({ ja: 'メインメニュー', en: 'Primary', zh: '主選單' }),
     languageNav: t({ ja: '言語', en: 'Language', zh: '語言' }),
     nav: {
-      company: t({ ja: '会社概要', en: 'Company', zh: '公司簡介' }),
+      home: t({ ja: 'トップ', en: 'Home', zh: '首頁' }),
+      about: t({ ja: '企業理念', en: 'About', zh: '關於我們' }),
       businesses: t({ ja: '事業内容', en: 'Businesses', zh: '事業內容' }),
       projects: t({ ja: 'プロジェクト', en: 'Projects', zh: '專案' }),
       news: t({ ja: 'トピックス', en: 'News', zh: '最新消息' }),
+      company: t({ ja: '会社概要', en: 'Company', zh: '公司概要' }),
       contact: t({ ja: 'お問い合わせ', en: 'Contact', zh: '聯絡我們' }),
     },
     hero: {
@@ -37,7 +39,33 @@ const siteContent = {
       }),
       cta: t({ ja: '事業を見る', en: 'Explore our businesses', zh: '瀏覽事業內容' }),
     },
-    aboutLink: t({ ja: '会社概要', en: 'About Us', zh: '關於我們' }),
+    advantages: {
+      imageAlt: t({
+        ja: '大阪の都市景観',
+        en: 'Osaka city skyline',
+        zh: '大阪的城市景觀',
+      }),
+      integratedTitle: t({
+        ja: '開発と運用の一体連携',
+        en: 'Integrated development and operations',
+        zh: '開發與營運的一體聯動',
+      }),
+      integratedBody: t({
+        ja: '企画・開発・運営をひとつの視点でつなぎ、不動産の可能性を最大限に引き出します。',
+        en: 'Planning, development and operations work as one process, unlocking the full potential of each property.',
+        zh: '以一致視角串聯企劃、開發與營運，最大程度釋放不動產的可能性。',
+      }),
+      perspectiveTitle: t({
+        ja: '長期的な視点',
+        en: 'A long-term perspective',
+        zh: '長期視野',
+      }),
+      perspectiveBody: t({
+        ja: '大阪を拠点に、土地の特性と都市の変化を捉えながら、持続的な価値を創造します。',
+        en: 'Based in Osaka, we respond to local characteristics and changing urban needs to create lasting value.',
+        zh: '立足大阪，結合土地特性與城市變化，持續創造長期價值。',
+      }),
+    },
     servicesTitle: t({ ja: '事業内容', en: 'Our businesses', zh: '事業內容' }),
     projectsTitle: t({ ja: 'プロジェクト', en: 'Projects', zh: '專案' }),
     projectsKicker: t({ ja: 'OSAKA / SELECTED WORK', en: 'OSAKA / SELECTED WORK', zh: 'OSAKA / SELECTED WORK' }),

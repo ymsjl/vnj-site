@@ -1,74 +1,84 @@
 ---
-import type { CollectionEntry } from 'astro:content';
-import { langAttr, path, type Locale } from '../../i18n/routing';
-import { projectLocation, slugOf } from '../../lib/content';
+import type { CollectionEntry } from "astro:content";
+import { langAttr, type Locale } from "../../i18n/routing";
+import { projectLocation } from "../../lib/content";
 
 interface Props {
-  projects: CollectionEntry<'news'>[];
+  projects: CollectionEntry<"news">[];
   locale: Locale;
 }
 
 const { projects, locale } = Astro.props;
-const countLabel = (index: number) => String(index + 1).padStart(2, '0');
+const countLabel = (index: number) => String(index + 1).padStart(2, "0");
 ---
 
-<div class="project-timeline" role="region" aria-labelledby="projects-title" data-project-timeline>
+<div
+  class="project-timeline"
+  role="region"
+  aria-labelledby="projects-title"
+  data-project-timeline
+>
   <div class="project-viewport" tabindex="0">
     <ol>
-      {
-        projects.map((entry, index) => {
-          const location = projectLocation(entry);
-          return (
-            <li>
-              <a class="project" href={path(`/news/${slugOf(entry.id)}/`, locale)}>
-                <div class="project-copy">
-                  <span class="project-index" aria-hidden="true">{countLabel(index)}</span>
-                  <h3 lang={langAttr(entry.data.titleLang, locale)}>{entry.data.title}</h3>
-                  {location && <p lang={langAttr(entry.data.bodyLang, locale)}>{location}</p>}
-                </div>
-                <span class="project-node" aria-hidden="true"></span>
-                <span class="project-image">
-                  <img
-                    src={entry.data.cover}
-                    width="840"
-                    height="630"
-                    loading={index < 4 ? 'eager' : 'lazy'}
-                    decoding="async"
-                    alt=""
-                    transition:name={`project-image-${slugOf(entry.id)}`}
-                  />
-                  <span class="project-arrow" aria-hidden="true">&nearr;</span>
+      {projects.map((entry, index) => {
+        const location = projectLocation(entry);
+        return (
+          <li>
+            <div class="project">
+              <div class="project-copy">
+                <span class="project-index" aria-hidden="true">
+                  {countLabel(index)}
                 </span>
-              </a>
-            </li>
-          );
-        })
-      }
+                <h3 lang={langAttr(entry.data.titleLang, locale)}>
+                  {entry.data.title}
+                </h3>
+                {location && (
+                  <p lang={langAttr(entry.data.bodyLang, locale)}>{location}</p>
+                )}
+              </div>
+              <span class="project-node" aria-hidden="true"></span>
+              <span class="project-image">
+                <img
+                  src={entry.data.cover}
+                  width="840"
+                  height="630"
+                  loading={index < 4 ? "eager" : "lazy"}
+                  decoding="async"
+                  alt=""
+                />
+              </span>
+            </div>
+          </li>
+        );
+      })}
     </ol>
   </div>
 </div>
 
 <script is:inline>
   (() => {
-    const root = document.querySelector('[data-project-timeline]');
-    const viewport = root?.querySelector('.project-viewport');
+    const root = document.querySelector("[data-project-timeline]");
+    const viewport = root?.querySelector(".project-viewport");
     if (!root || !viewport) return;
-    const motion = matchMedia('(prefers-reduced-motion: reduce)');
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     let maxScroll = 0;
     let stickyTop = 0;
 
     const update = () => {
       frame = 0;
-      if (!root.classList.contains('scroll-enabled')) return;
+      if (!root.classList.contains("scroll-enabled")) return;
       const travel = root.offsetHeight - viewport.offsetHeight;
       if (travel <= 0) return;
-      const progress = Math.min(1, Math.max(0, (stickyTop - root.getBoundingClientRect().top) / travel));
+      const progress = Math.min(
+        1,
+        Math.max(0, (stickyTop - root.getBoundingClientRect().top) / travel),
+      );
       viewport.scrollLeft = maxScroll * progress;
     };
     const reset = () => {
-      root.classList.remove('scroll-enabled');
-      root.style.removeProperty('height');
+      root.classList.remove("scroll-enabled");
+      root.style.removeProperty("height");
       viewport.scrollLeft = 0;
       maxScroll = 0;
     };
@@ -77,22 +87,28 @@ const countLabel = (index: number) => String(index + 1).padStart(2, '0');
       frame = 0;
       reset();
       if (innerWidth <= 800 || motion.matches) return;
-      const headerHeight = document.querySelector('.site-header')?.getBoundingClientRect().height ?? 0;
+      const headerHeight =
+        document.querySelector(".site-header")?.getBoundingClientRect()
+          .height ?? 0;
       const availableHeight = innerHeight - headerHeight - 36;
       const naturalHeight = viewport.offsetHeight;
       maxScroll = viewport.scrollWidth - viewport.clientWidth;
       if (maxScroll <= 1 || naturalHeight > availableHeight) return;
       stickyTop = headerHeight + 18;
       root.style.height = `${naturalHeight + maxScroll}px`;
-      root.classList.add('scroll-enabled');
-      root.style.setProperty('--timeline-top', `${stickyTop}px`);
+      root.classList.add("scroll-enabled");
+      root.style.setProperty("--timeline-top", `${stickyTop}px`);
       update();
     };
-    addEventListener('scroll', () => {
-      if (!frame) frame = requestAnimationFrame(update);
-    }, { passive: true });
-    addEventListener('resize', configure);
-    motion.addEventListener('change', configure);
+    addEventListener(
+      "scroll",
+      () => {
+        if (!frame) frame = requestAnimationFrame(update);
+      },
+      { passive: true },
+    );
+    addEventListener("resize", configure);
+    motion.addEventListener("change", configure);
     document.fonts.ready.then(configure);
     configure();
   })();
@@ -100,7 +116,7 @@ const countLabel = (index: number) => String(index + 1).padStart(2, '0');
 
 <style>
   .project-timeline {
-    --column-width: clamp(280px, 27vw, 410px);
+    --column-width: clamp(280px, 26.2vw, 322px);
     width: 100vw;
     margin-left: calc(50% - 50vw);
   }
@@ -108,10 +124,13 @@ const countLabel = (index: number) => String(index + 1).padStart(2, '0');
   .project-viewport {
     width: 100%;
     padding-left: max(var(--gutter), calc((100vw - 1240px) / 2));
-    overflow-x: auto;
+    overflow-x: hidden;
     overscroll-behavior-inline: contain;
-    scrollbar-color: var(--color-ink) color-mix(in srgb, var(--color-ink) 12%, transparent);
-    scrollbar-width: thin;
+    scrollbar-width: none;
+  }
+
+  .project-viewport::-webkit-scrollbar {
+    display: none;
   }
 
   .scroll-enabled .project-viewport {
@@ -125,17 +144,18 @@ const countLabel = (index: number) => String(index + 1).padStart(2, '0');
     display: flex;
     align-items: flex-start;
     width: max-content;
-    padding: 16px max(var(--gutter), calc((100vw - 1240px) / 2)) clamp(68px, 6vw, 92px) 0;
+    padding: 16px max(var(--gutter), calc((100vw - 1240px) / 2)) 0 0;
   }
 
   ol::before {
     content: "";
     position: absolute;
-    top: 168px;
-    left: calc(-1 * max(var(--gutter), calc((100vw - 1240px) / 2)));
+    top: 112px;
+    left: 0;
     right: 0;
     height: 1px;
     background: var(--color-ink);
+    opacity: 0.25;
   }
 
   li {
@@ -147,7 +167,7 @@ const countLabel = (index: number) => String(index + 1).padStart(2, '0');
 
   .project {
     display: grid;
-    grid-template-rows: 136px 32px auto;
+    grid-template-rows: 80px 32px auto;
     min-width: 0;
   }
 
@@ -161,25 +181,25 @@ const countLabel = (index: number) => String(index + 1).padStart(2, '0');
   .project-index {
     margin-bottom: 4px;
     color: var(--color-muted);
-    font-size: .72rem;
+    font-size: 0.72rem;
     font-variant-numeric: tabular-nums;
     font-weight: 600;
-    letter-spacing: .08em;
+    letter-spacing: 0.08em;
   }
 
-  h3 {
+  .project-copy h3 {
     max-width: 22rem;
-    font-size: clamp(1.15rem, 1.7vw, 1.45rem);
+    font-size: 0.8rem;
     font-weight: 500;
     line-height: 1.22;
-    letter-spacing: -.035em;
+    letter-spacing: -0.035em;
     overflow-wrap: anywhere;
   }
 
   p {
     max-width: 20rem;
     color: var(--color-muted);
-    font-size: clamp(.78rem, 1vw, .88rem);
+    font-size: clamp(0.78rem, 1vw, 0.88rem);
     line-height: 1.55;
     overflow-wrap: anywhere;
   }
@@ -202,7 +222,9 @@ const countLabel = (index: number) => String(index + 1).padStart(2, '0');
     background: var(--color-panel);
   }
 
-  li:nth-child(even) .project-image { margin-top: 70px }
+  li:nth-child(even) .project-image {
+    margin-top: 70px;
+  }
 
   img {
     display: block;
@@ -210,33 +232,12 @@ const countLabel = (index: number) => String(index + 1).padStart(2, '0');
     height: auto;
     aspect-ratio: 4 / 5;
     object-fit: cover;
-    transition: transform 700ms var(--ease);
-  }
-
-  .project-arrow {
-    position: absolute;
-    right: 12px;
-    bottom: 12px;
-    display: grid;
-    place-items: center;
-    width: 42px;
-    height: 42px;
-    color: var(--color-ink);
-    background: var(--color-light);
-    font-size: 1.1rem;
-    opacity: 0;
-    transform: translate(-4px, 4px);
-    transition: opacity 240ms ease, transform 240ms var(--ease);
-  }
-
-  @media (hover: hover) {
-    .project:hover h3 { color: var(--color-accent) }
-    .project:hover img { transform: scale(1.035) }
-    .project:hover .project-arrow { opacity: 1; transform: none }
   }
 
   @media (min-width: 801px) and (max-height: 899px) {
-    .project-timeline { --column-width: clamp(220px, 36dvh, 330px) }
+    .project-timeline {
+      --column-width: clamp(280px, 32vw, 322px);
+    }
   }
 
   @media (max-width: 800px) {
@@ -275,7 +276,9 @@ const countLabel = (index: number) => String(index + 1).padStart(2, '0');
       grid-template-rows: auto auto;
     }
 
-    .project-copy { padding: 0 0 18px }
+    .project-copy {
+      padding: 0 0 18px;
+    }
 
     .project-node {
       position: absolute;
@@ -284,16 +287,27 @@ const countLabel = (index: number) => String(index + 1).padStart(2, '0');
     }
 
     .project-image,
-    li:nth-child(even) .project-image { margin-top: 0 }
+    li:nth-child(even) .project-image {
+      margin-top: 0;
+    }
   }
 
   @media (max-width: 480px) {
-    h3 { font-size: 1.08rem }
-    p { font-size: .78rem }
-    img { aspect-ratio: 4 / 3 }
+    h3 {
+      font-size: 1.08rem;
+    }
+    p {
+      font-size: 0.78rem;
+    }
+    img {
+      aspect-ratio: 4 / 3;
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    img, .project-arrow { transition: none }
+    img,
+    .project-arrow {
+      transition: none;
+    }
   }
 </style>

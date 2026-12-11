@@ -5,7 +5,8 @@ order: 1
 card: "https://www.vnj.jp/wp-content/uploads/2026/03/s01.jpg"
 hero: "https://www.vnj.jp/wp-content/uploads/2026/02/mujin-top.jpg"
 sections:
-  - heading: "開発×運用の実行力で、\n収益と資産価値を最大化する"
+  - heading: "開発×運用の実行力で、収益と資産価値を最大化する"
+    headingPlacement: "kicker"
     paragraphs:
       - "当社の開発事業は、将来性と収益性を重視した不動産開発を行うことを特徴としています。\n取得時点の条件だけでなく、運用までを見据えた視点で開発計画を立案し、長期的な資産価値の向上を図ります。"
       - "大阪市中心部を主な対象エリアとし、立地特性や需要動向を踏まえた用途・規模・ターゲットを設計。ホテルを中心に、収益不動産や開発ポテンシャルを有する土地・建物まで幅広く対応しています。"

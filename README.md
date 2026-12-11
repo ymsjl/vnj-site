@@ -48,20 +48,17 @@ src/
   lib/content.ts             按语言读取与排序内容
   pages/
     [...lang]/index.astro              首页
-    [...lang]/about/index.astro        关于我们
     [...lang]/service/[id]/index.astro 业务详情模板
     [...lang]/news/index.astro         项目与动态列表
     [...lang]/news/[id]/index.astro    详情（渲染 Markdown）
-    [...lang]/contact/index.astro      联系表单
     404.astro
   styles/global.css          设计令牌（颜色、字体）和共用组件类
 ```
 
 ## 多语言
 
-- 日文为默认语言，不带前缀：`/about/`；英文 `/en/about/`；中文（繁体）`/zh/about/`。
 - 页面通过 `[...lang]` 参数生成三种语言版本，组件内用 `useIntlayer('site', locale)` 读取界面文案。
-- 站内链接一律用 `path('/about/', locale)` 生成，不要手写前缀。
+- 站内链接一律用 `path('/...', locale)` 生成，不要手写语言前缀。
 - 构建时由 `@astrojs/sitemap` 生成 `sitemap-index.xml`，其中包含三语 hreflang，并排除 404 页。
 - 官网部分内容没有译文，仍为日文。导入脚本会在 frontmatter 记录 `titleLang`、`bodyLang` 或 `lang`，页面据此输出正确的 `lang` 属性。
 
@@ -97,5 +94,4 @@ bodyLang: "ja"
 
 - 现官网新闻 URL 是编码后的日文 slug（如 `/en/news/%e9%98%bf%e6%b3%a2%e5%ba%a7/`），本站改为 ASCII id（如 `/en/news/novi-awaza/`），需要按 `scripts/import-vnj.mjs` 中的 `NEWS_IDS` 配置 301 重定向。
 - 除 Hero 外，图片目前仍外链 www.vnj.jp 作为占位，且原图分辨率偏低。拿到正式素材后放入 `src/assets`，改用 Astro 的 `image()` / `<Image>` 在构建期优化。
-- 联系表单（`/contact/`）的提交地址由环境变量 `PUBLIC_CONTACT_ENDPOINT` 指定（参考 `.env.example`），可对接 Formspree、Web3Forms 或自建接口，以 FormData 格式 POST 提交 company、name、email、message、language 五个字段。未设置时，发送按钮处于禁用状态。上线前需要选定服务并配置此变量。
 - Hero 标题、导语和界面文案的日文、中文版本由开发者翻译，需要审校。
