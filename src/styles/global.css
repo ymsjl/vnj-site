@@ -136,6 +136,13 @@
     letter-spacing: -.04em
   }
 
+  .page-title {
+    font-size: clamp(2.25rem, 4vw, 3.25rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -.035em
+  }
+
   /* Markdown 正文排版：只约束阅读节奏，不加装饰。 */
   .prose-vnj {
     max-width: 46rem;
@@ -171,8 +178,11 @@
   }
 
   .prose-vnj img {
-    width: 100%;
-    height: auto
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    padding: clamp(8px, 1.2vw, 16px);
+    background: #fff
   }
 
   .prose-vnj ul {

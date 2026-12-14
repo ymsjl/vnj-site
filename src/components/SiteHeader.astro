@@ -14,6 +14,8 @@ interface Props {
   overlay?: boolean;
   showProjects?: boolean;
   showHomeSections?: boolean;
+  hidePrimaryNav?: boolean;
+  breadcrumbItems?: Array<{ label: string; href?: string }>;
 }
 
 const {
@@ -22,6 +24,8 @@ const {
   overlay = false,
   showProjects = false,
   showHomeSections = false,
+  hidePrimaryNav = false,
+  breadcrumbItems,
 } = Astro.props;
 const site = useIntlayer("site", locale);
 const short: Record<Locale, string> = { ja: "JA", en: "EN", zh: "中文" };
@@ -44,19 +48,39 @@ const links = showHomeSections
     ];
 ---
 
-<header class:list={["site-header", { overlay }]}>
+<header class:list={[
+  "site-header",
+  { overlay },
+  { breadcrumb: !!breadcrumbItems },
+  { "no-primary-nav": hidePrimaryNav && !breadcrumbItems },
+]}>
   <div class="wrap bar">
     <a class="brand" href={path("/", locale)}>
       <strong>VNJ</strong>
       <span>{site.brandSuffix}</span>
     </a>
-    <nav class="primary" aria-label={String(site.primaryNav)}>
-      {links.map((link) => (
-        <a class:list={{ "desktop-only": link.desktopOnly }} href={link.href}>
-          {link.label}
-        </a>
-      ))}
-    </nav>
+    {breadcrumbItems ? (
+      <nav class="primary breadcrumb" aria-label={String(site.breadcrumbNav)}>
+        {breadcrumbItems.map((item, index) => (
+          <>
+            {index > 0 && <span aria-hidden="true">/</span>}
+            {item.href ? (
+              <a href={item.href}>{item.label}</a>
+            ) : (
+              <span aria-current="page">{item.label}</span>
+            )}
+          </>
+        ))}
+      </nav>
+    ) : !hidePrimaryNav && (
+      <nav class="primary" aria-label={String(site.primaryNav)}>
+        {links.map((link) => (
+          <a class:list={{ "desktop-only": link.desktopOnly }} href={link.href}>
+            {link.label}
+          </a>
+        ))}
+      </nav>
+    )}
     <nav class="languages" aria-label={String(site.languageNav)}>
       {locales.map((code) =>
         code === locale ? (
@@ -138,6 +162,17 @@ const links = showHomeSections
     justify-content: center;
     gap: 0 clamp(12px, 3vw, 38px);
   }
+  .site-header.breadcrumb .bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "nav lang";
+  }
+  .site-header.breadcrumb .brand {
+    display: none;
+  }
+  .site-header.breadcrumb .breadcrumb {
+    justify-content: flex-start;
+    gap: 0 8px;
+  }
   .languages {
     grid-area: lang;
     display: flex;
@@ -186,6 +221,11 @@ const links = showHomeSections
     .primary {
       justify-content: space-between;
       gap: 0 8px;
+    }
+    .site-header.no-primary-nav .bar {
+      grid-template-areas: "brand lang";
+      min-height: 72px;
+      padding-top: 0;
     }
     .primary a {
       font-size: 0.81rem;

@@ -19,6 +19,8 @@ interface Props {
   showProjects?: boolean;
   showHomeSections?: boolean;
   projectTransitions?: boolean;
+  hidePrimaryNav?: boolean;
+  breadcrumbItems?: Array<{ label: string; href?: string }>;
 }
 
 const {
@@ -31,6 +33,8 @@ const {
   showHomeSections = false,
   ogImage,
   projectTransitions = false,
+  hidePrimaryNav = false,
+  breadcrumbItems,
 } = Astro.props;
 const site = useIntlayer("site", locale);
 const pageTitle = title ? `${title} | VNJ` : String(site.meta.title);
@@ -87,6 +91,8 @@ const canonical = new URL(alternates[locale] ?? Astro.url.pathname, Astro.site);
       overlay={overlayHeader}
       showProjects={showProjects}
       showHomeSections={showHomeSections}
+      hidePrimaryNav={hidePrimaryNav}
+      breadcrumbItems={breadcrumbItems}
     />
     <main id="main" tabindex="-1">
       <slot />

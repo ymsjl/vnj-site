@@ -27,21 +27,27 @@ const { Content } = await render(entry);
 const alternates = Object.fromEntries(alternateLocales.map((code) => [code, path(`/news/${id}/`, code)]));
 ---
 
-<BaseLayout locale={locale} alternates={alternates} title={title} ogImage={cover}>
-  <article class="wrap pt-[clamp(32px,6vw,96px)] pb-[clamp(56px,9vw,136px)]">
-    <a class="text-link text-muted" href={`${path('/news/', locale)}#topics`}>
-      <span class="arrow" aria-hidden="true">&larr;</span>
-      {site.backToArchive}
-    </a>
-    <header class="mt-[clamp(20px,4vw,48px)] grid gap-4">
-      <p class="flex gap-4 text-sm font-semibold text-muted">
+<BaseLayout
+  locale={locale}
+  alternates={alternates}
+  title={title}
+  ogImage={cover}
+  hidePrimaryNav
+  breadcrumbItems={[
+    { label: String(site.nav.home), href: path('/', locale) },
+    { label: String(site.archiveTitle), href: `${path('/news/', locale)}#topics` },
+    { label: title },
+  ]}
+>
+  <article class="wrap pt-[clamp(40px,5vw,72px)] pb-[clamp(72px,10vw,144px)]">
+    <header class="mt-[clamp(32px,5vw,64px)] border-b border-ink/12 pb-6 text-center">
+      <h1 class="mx-auto max-w-[18em] text-[clamp(2.25rem,4vw,3.25rem)] font-medium leading-[1.08] tracking-[-.035em] text-wrap-balance" lang={langAttr(titleLang, locale)}>{title}</h1>
+      <p class="mt-5 flex justify-center gap-4 text-sm text-muted">
         <span>{site.kind.topic}</span>
         <time class="tabular-nums" datetime={isoDate(date)}>{formatDate(date)}</time>
       </p>
-      <h1 class="max-w-[20em] text-[clamp(2rem,4.6vw,3.8rem)] font-semibold leading-[1.12] tracking-[-.04em]" lang={langAttr(titleLang, locale)}>{title}</h1>
     </header>
-    <img class="mt-[clamp(28px,5vw,64px)] block max-h-[78svh] w-full object-cover" src={cover} width="1600" height="1000" decoding="async" alt="" />
-    <div class="prose-vnj mx-auto mt-[clamp(32px,5vw,72px)]" lang={langAttr(bodyLang, locale)}>
+    <div class="prose-vnj mx-auto mt-[clamp(40px,7vw,88px)]" lang={langAttr(bodyLang, locale)}>
       <Content />
     </div>
   </article>

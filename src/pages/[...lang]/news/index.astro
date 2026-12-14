@@ -13,14 +13,11 @@ const news = await getNews(locale);
 const topics = news.filter((entry) => entry.data.kind === 'topic');
 ---
 
-<BaseLayout locale={locale} alternates={alternatesFor('/news/')} title={String(site.archiveTitle)}>
-  <div class="wrap pt-[clamp(40px,8vw,120px)]">
-    <h1 class="text-[clamp(2.4rem,6vw,5.2rem)] font-semibold leading-[1.02] tracking-[-.05em]">{site.archiveTitle}</h1>
-  </div>
-
-  <section id="topics" class="scroll-mt-6 bg-panel py-[clamp(40px,6vw,88px)]" aria-labelledby="topics-title">
+<BaseLayout locale={locale} alternates={alternatesFor('/news/')} title={String(site.archiveTitle)} hidePrimaryNav>
+  <section id="topics" class="scroll-mt-6 border-y border-ink/12 pt-[clamp(32px,4vw,56px)] pb-[clamp(40px,6vw,88px)]" aria-labelledby="topics-title">
     <div class="wrap">
-      <h2 id="topics-title" class="section-title mb-4">{site.topicsTitle}</h2>
+      <h1 class="page-title mb-8">{site.archiveTitle}</h1>
+      <h2 id="topics-title" class="section-title mb-6">{site.topicsTitle}</h2>
       <ul class="grid gap-x-10 md:grid-cols-2">
         {topics.map((entry) => <li><EntryLink entry={entry} locale={locale} variant="row" /></li>)}
       </ul>

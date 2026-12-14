@@ -19,6 +19,7 @@ const siteContent = {
     brandSuffix: t({ ja: '株式会社', en: 'Co., Ltd.', zh: '株式会社' }),
     skip: t({ ja: '本文へスキップ', en: 'Skip to content', zh: '跳至主要內容' }),
     primaryNav: t({ ja: 'メインメニュー', en: 'Primary', zh: '主選單' }),
+    breadcrumbNav: t({ ja: 'パンくずリスト', en: 'Breadcrumb', zh: '麵包屑導覽' }),
     languageNav: t({ ja: '言語', en: 'Language', zh: '語言' }),
     nav: {
       home: t({ ja: 'トップ', en: 'Home', zh: '首頁' }),
@@ -30,12 +31,12 @@ const siteContent = {
       contact: t({ ja: 'お問い合わせ', en: 'Contact', zh: '聯絡我們' }),
     },
     hero: {
-      titleLine1: t({ ja: '不動産を、', en: 'A longer view', zh: '以長遠視野，' }),
-      titleLine2: t({ ja: '長い視点で。', en: 'of real estate.', zh: '看待不動產。' }),
+      titleLine1: t({ ja: 'Elevate Space.', en: 'Elevate Space.', zh: 'Elevate Space.' }),
+      titleLine2: t({ ja: 'Maximize Value.', en: 'Maximize Value.', zh: 'Maximize Value.' }),
       lead: t({
-        ja: '不動産の開発・投資・コンサルティング・運営。',
-        en: 'Real estate development, investment, consulting and operations.',
-        zh: '不動產開發、投資、顧問與營運。',
+        ja: '空間を進化させ、価値を最大限に引き出す。',
+        en: 'We integrate development, operations, investment, consulting, and hotel management to maximize asset value.',
+        zh: '讓空間進化，最大化價值。',
       }),
       cta: t({ ja: '事業を見る', en: 'Explore our businesses', zh: '瀏覽事業內容' }),
     },
