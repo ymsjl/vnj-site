@@ -181,7 +181,7 @@ const countLabel = (index: number) => String(index + 1).padStart(2, "0");
   .project-index {
     margin-bottom: 4px;
     color: var(--color-muted);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     font-variant-numeric: tabular-nums;
     font-weight: 600;
     letter-spacing: 0.08em;
@@ -189,7 +189,7 @@ const countLabel = (index: number) => String(index + 1).padStart(2, "0");
 
   .project-copy h3 {
     max-width: 22rem;
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     font-weight: 500;
     line-height: 1.22;
     letter-spacing: -0.035em;
@@ -199,7 +199,7 @@ const countLabel = (index: number) => String(index + 1).padStart(2, "0");
   p {
     max-width: 20rem;
     color: var(--color-muted);
-    font-size: clamp(0.78rem, 1vw, 0.88rem);
+    font-size: clamp(0.75rem, 1vw, 0.875rem);
     line-height: 1.55;
     overflow-wrap: anywhere;
   }
@@ -248,59 +248,81 @@ const countLabel = (index: number) => String(index + 1).padStart(2, "0");
 
     .project-viewport {
       padding-left: 0;
-      overflow: visible;
+      overflow-x: auto;
+      overflow-y: hidden;
+      height: 500px;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+
+    .project-viewport::-webkit-scrollbar {
+      display: none;
     }
 
     ol {
-      display: grid;
-      width: auto;
-      padding: 8px 0 0;
+      display: flex;
+      width: max-content;
+      height: 500px;
+      padding: 16px 16px 0;
     }
 
     ol::before {
-      top: 8px;
-      bottom: 0;
-      left: 3px;
-      width: 1px;
-      height: auto;
-      background: var(--color-ink);
+      top: 104px;
+      right: 16px;
+      left: 16px;
+      width: auto;
+      height: 1px;
     }
 
     li {
-      width: auto;
-      padding: 0 0 clamp(44px, 9vw, 72px) 30px;
+      flex: 0 0 clamp(250px, 71.5vw, 320px);
+      width: clamp(250px, 71.5vw, 320px);
+      padding: 0 12px 0 0;
+      scroll-snap-align: start;
+      scroll-snap-stop: always;
     }
 
     .project {
       position: relative;
-      grid-template-rows: auto auto;
+      grid-template-rows: 88px 32px auto;
+      height: 468px;
     }
 
     .project-copy {
-      padding: 0 0 18px;
+      padding: 0 12px 12px 0;
     }
 
     .project-node {
       position: absolute;
-      top: 7px;
-      left: -30px;
+      top: 103px;
+      left: 0;
     }
 
     .project-image,
     li:nth-child(even) .project-image {
-      margin-top: 0;
+      margin-top: 16px;
+      height: auto;
+      aspect-ratio: 4 / 5;
+    }
+
+    .project-image img {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: 4 / 5;
+      object-fit: cover;
     }
   }
 
   @media (max-width: 480px) {
     h3 {
-      font-size: 1.08rem;
+      font-size: 0.875rem;
     }
     p {
-      font-size: 0.78rem;
+      font-size: 0.75rem;
     }
     img {
-      aspect-ratio: 4 / 3;
+      aspect-ratio: 4 / 5;
     }
   }
 

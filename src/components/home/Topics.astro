@@ -29,6 +29,6 @@ const topics = news.filter((entry) => entry.data.kind === 'topic').slice(0, 4);
   .news { align-self: start; background: none; padding: 0; margin: 0 }
   .news ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; row-gap: 24px }
   @media (max-width: 670px) {
-    .news ul { grid-template-columns: minmax(0, 1fr) }
+    .news ul { grid-template-columns: minmax(0, 1fr); row-gap: 0 }
   }
 </style>

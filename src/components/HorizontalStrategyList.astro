@@ -16,23 +16,30 @@ const lang = (value: string, source: string) =>
 const items = [
   {
     title: "Core",
+    icon: "building",
     body: about.intro,
     originalBody: original.about.intro,
   },
   {
     title: "Value",
+    icon: "growth",
     body: about.message.body,
     originalBody: original.about.message.body,
   },
   {
     title: "MISSION",
+    icon: "compass",
     body: about.mission.body,
     originalBody: original.about.mission.body,
   },
 ];
 ---
 
-<section id="about" class="strategy-list section" aria-labelledby="strategy-title">
+<section
+  id="about"
+  class="strategy-list section"
+  aria-labelledby="strategy-title"
+>
   <div class="wrap">
     <header class="strategy-header">
       <h2
@@ -53,7 +60,43 @@ const items = [
     <div class="strategy-grid">
       {items.map((item) => (
         <article class="strategy-item">
-          <h3>{item.title}</h3>
+          <header class="strategy-item-heading">
+            <span class="strategy-icon-shell" aria-hidden="true">
+              <svg
+                class="strategy-icon"
+                viewBox="0 0 80 80"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.5"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+              {item.icon === "building" && (
+                <>
+                  <path d="M18 66V28l22-12 22 12v38" />
+                  <path d="M12 66h56M27 66V37h26v29M40 16v10" />
+                  <path d="M31 45h4M45 45h4M31 54h4M45 54h4" />
+                </>
+              )}
+              {item.icon === "growth" && (
+                <>
+                  <path d="M15 64h50M20 57V43h10v14M35 57V35h10v22M50 57V24h10v33" />
+                  <path d="m19 31 13-10 10 6 19-15M54 12h7v7" />
+                </>
+              )}
+              {item.icon === "compass" && (
+                <>
+                  <circle cx="40" cy="40" r="25" />
+                  <circle cx="40" cy="40" r="18" />
+                  <path d="m48 27-5 16-16 10 5-17 16-9Z" />
+                  <path d="M40 11v8M40 61v8M11 40h8M61 40h8" />
+                </>
+              )}
+              </svg>
+            </span>
+            <h3>{item.title}</h3>
+          </header>
           <p lang={lang(item.body, item.originalBody)}>{item.body}</p>
         </article>
       ))}
@@ -72,7 +115,7 @@ const items = [
     gap: clamp(16px, 2vw, 28px);
     margin-bottom: clamp(24px, 3vw, 40px);
     color: var(--color-muted);
-    font-size: clamp(0.78rem, 1vw, 0.9rem);
+    font-size: clamp(0.75rem, 1vw, 0.875rem);
     line-height: 1.75;
   }
 
@@ -95,7 +138,7 @@ const items = [
   .strategy-title {
     flex: 0 1 38%;
     max-width: 12em;
-    font-size: clamp(1.7rem, 3vw, 2.25rem);
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
     font-weight: 500;
     line-height: 1.1;
     letter-spacing: -0.04em;
@@ -131,11 +174,29 @@ const items = [
 
   .strategy-item h3 {
     max-width: 10em;
-    padding-right: 56px;
-    font-size: clamp(1.5rem, 1.8vw, 1.875rem);
+    font-size: clamp(1.5rem, 1.75vw, 2rem);
     font-weight: 500;
     line-height: 1.15;
     letter-spacing: -0.03em;
+  }
+
+  .strategy-icon {
+    width: 100%;
+    height: 100%;
+  }
+
+  .strategy-icon-shell {
+    display: block;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex: 0 0 1.5rem;
+    color: var(--color-muted);
+  }
+
+  .strategy-item-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
   }
 
   .strategy-item p {
@@ -150,6 +211,41 @@ const items = [
   @media (max-width: 767px) {
     .strategy-header {
       display: block;
+    }
+
+    .strategy-item {
+      padding-block: 150px;
+    }
+
+    .strategy-item-heading {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .strategy-item h3 {
+      max-width: none;
+      padding-inline: 0;
+      text-align: center;
+      order: 2;
+    }
+
+    .strategy-icon {
+      display: block;
+    }
+
+    .strategy-icon-shell {
+      display: block;
+      width: 5rem !important;
+      height: 5rem !important;
+      inline-size: 5rem !important;
+      block-size: 5rem !important;
+      max-width: 5rem;
+      max-height: 5rem;
+      aspect-ratio: 1;
+      order: 1;
+      color: color-mix(in srgb, var(--color-ink) 72%, transparent);
     }
 
     .strategy-title {
