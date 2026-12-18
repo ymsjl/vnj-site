@@ -1,25 +1,43 @@
 ---
-import { useIntlayer } from 'astro-intlayer';
-import BaseLayout from '../../../layouts/BaseLayout.astro';
-import EntryLink from '../../../components/EntryLink.astro';
-import { getNews } from '../../../lib/content';
-import { alternatesFor, localeStaticPaths, type Locale } from '../../../i18n/routing';
+import { useIntlayer } from "astro-intlayer";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import EntryLink from "../../../components/EntryLink.astro";
+import { getNews } from "../../../lib/content";
+import {
+  alternatesFor,
+  localeStaticPaths,
+  type Locale,
+} from "../../../i18n/routing";
 
 export const getStaticPaths = localeStaticPaths;
 
 const { locale } = Astro.props as { locale: Locale };
-const site = useIntlayer('site', locale);
+const site = useIntlayer("site", locale);
 const news = await getNews(locale);
-const topics = news.filter((entry) => entry.data.kind === 'topic');
+const topics = news.filter((entry) => entry.data.kind === "topic");
 ---
 
-<BaseLayout locale={locale} alternates={alternatesFor('/news/')} title={String(site.archiveTitle)} hidePrimaryNav>
-  <section id="topics" class="scroll-mt-6 border-y border-ink/12 pt-[clamp(32px,4vw,56px)] pb-[clamp(40px,6vw,88px)]" aria-labelledby="topics-title">
+<BaseLayout
+  locale={locale}
+  alternates={alternatesFor("/news/")}
+  title={String(site.archiveTitle)}
+  hidePrimaryNav
+>
+  <section
+    id="topics"
+    class="scroll-mt-6 border-y border-ink/12 pt-[clamp(32px,4vw,56px)] pb-[clamp(40px,6vw,88px)]"
+    aria-labelledby="topics-title"
+  >
     <div class="wrap">
-      <h1 class="page-title mb-8">{site.archiveTitle}</h1>
-      <h2 id="topics-title" class="section-title mb-6">{site.topicsTitle}</h2>
+      <h2 id="topics-title" class="section-title mb-6">
+        {site.topicsTitle}
+      </h2>
       <ul class="grid gap-x-10 md:grid-cols-2">
-        {topics.map((entry) => <li><EntryLink entry={entry} locale={locale} variant="row" /></li>)}
+        {topics.map((entry) => (
+          <li>
+            <EntryLink entry={entry} locale={locale} variant="row" />
+          </li>
+        ))}
       </ul>
     </div>
   </section>

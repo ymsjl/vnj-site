@@ -1,30 +1,55 @@
 ---
-import { render } from 'astro:content';
-import { useIntlayer } from 'astro-intlayer';
-import BaseLayout from '../../../../layouts/BaseLayout.astro';
-import { getNews, slugOf } from '../../../../lib/content';
-import { formatDate, isoDate, langAttr, langParam, locales, path, type Locale } from '../../../../i18n/routing';
+import { render } from "astro:content";
+import { useIntlayer } from "astro-intlayer";
+import BaseLayout from "../../../../layouts/BaseLayout.astro";
+import { getNews, slugOf } from "../../../../lib/content";
+import {
+  formatDate,
+  isoDate,
+  langAttr,
+  langParam,
+  locales,
+  path,
+  type Locale,
+} from "../../../../i18n/routing";
 
 export const getStaticPaths = async () => {
-  const all = await Promise.all(locales.map(async (locale) => ({ locale, entries: await getNews(locale) })));
+  const all = await Promise.all(
+    locales.map(async (locale) => ({ locale, entries: await getNews(locale) })),
+  );
   // 只给实际存在该篇译文的语言输出 hreflang。
   const available = new Map<string, Locale[]>();
-  for (const { locale, entries } of all) for (const entry of entries) available.set(slugOf(entry.id), [...(available.get(slugOf(entry.id)) ?? []), locale]);
+  for (const { locale, entries } of all)
+    for (const entry of entries)
+      available.set(slugOf(entry.id), [
+        ...(available.get(slugOf(entry.id)) ?? []),
+        locale,
+      ]);
 
   return all.flatMap(({ locale, entries }) =>
-    entries.filter((entry) => entry.data.kind === 'topic').map((entry) => ({
-      params: { lang: langParam(locale), id: slugOf(entry.id) },
-      props: { locale, entry, alternateLocales: available.get(slugOf(entry.id))! },
-    })),
+    entries
+      .filter((entry) => entry.data.kind === "topic")
+      .map((entry) => ({
+        params: { lang: langParam(locale), id: slugOf(entry.id) },
+        props: {
+          locale,
+          entry,
+          alternateLocales: available.get(slugOf(entry.id))!,
+        },
+      })),
   );
 };
 
-const { locale, entry, alternateLocales } = Astro.props as Awaited<ReturnType<typeof getStaticPaths>>[number]['props'];
-const site = useIntlayer('site', locale);
+const { locale, entry, alternateLocales } = Astro.props as Awaited<
+  ReturnType<typeof getStaticPaths>
+>[number]["props"];
+const site = useIntlayer("site", locale);
 const id = slugOf(entry.id);
 const { title, date, cover, titleLang, bodyLang } = entry.data;
 const { Content } = await render(entry);
-const alternates = Object.fromEntries(alternateLocales.map((code) => [code, path(`/news/${id}/`, code)]));
+const alternates = Object.fromEntries(
+  alternateLocales.map((code) => [code, path(`/news/${id}/`, code)]),
+);
 ---
 
 <BaseLayout
@@ -34,20 +59,33 @@ const alternates = Object.fromEntries(alternateLocales.map((code) => [code, path
   ogImage={cover}
   hidePrimaryNav
   breadcrumbItems={[
-    { label: String(site.nav.home), href: path('/', locale) },
-    { label: String(site.archiveTitle), href: `${path('/news/', locale)}#topics` },
+    { label: String(site.nav.home), href: path("/", locale) },
+    {
+      label: String(site.archiveTitle),
+      href: `${path("/news/", locale)}#topics`,
+    },
     { label: title },
   ]}
 >
   <article class="wrap pt-[clamp(40px,5vw,72px)] pb-[clamp(72px,10vw,144px)]">
     <header class="mt-[clamp(32px,5vw,64px)] border-b border-ink/12 pb-6 text-center">
-      <h1 class="mx-auto max-w-[18em] text-[clamp(2.25rem,4vw,3.25rem)] font-medium leading-[1.08] tracking-[-.035em] text-wrap-balance" lang={langAttr(titleLang, locale)}>{title}</h1>
+      <h1
+        class="mx-auto max-w-[18em] text-[clamp(2.25rem,4vw,3.25rem)] font-medium leading-[1.08] tracking-[-.035em] text-wrap-balance"
+        lang={langAttr(titleLang, locale)}
+      >
+        {title}
+      </h1>
       <p class="mt-5 flex justify-center gap-4 text-sm text-muted">
         <span>{site.kind.topic}</span>
-        <time class="tabular-nums" datetime={isoDate(date)}>{formatDate(date)}</time>
+        <time class="tabular-nums" datetime={isoDate(date)}>
+          {formatDate(date)}
+        </time>
       </p>
     </header>
-    <div class="prose-vnj mx-auto mt-[clamp(40px,7vw,88px)]" lang={langAttr(bodyLang, locale)}>
+    <div
+      class="prose-vnj mx-auto mt-[clamp(40px,7vw,88px)]"
+      lang={langAttr(bodyLang, locale)}
+    >
       <Content />
     </div>
   </article>
@@ -55,6 +93,8 @@ const alternates = Object.fromEntries(alternateLocales.map((code) => [code, path
 
 <style>
   @media (hover: hover) {
-    a:hover > .arrow { transform: translateX(-3px) }
+    a:hover > .arrow {
+      transform: translateX(-3px);
+    }
   }
 </style>
