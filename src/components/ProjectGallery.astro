@@ -36,7 +36,7 @@ const { projects, locale } = Astro.props;
   .project { display: grid; gap: 6px }
   .frame { display: block; margin-bottom: 10px; overflow: hidden; background: var(--color-panel) }
   .frame img { display: block; width: 100%; height: auto; aspect-ratio: 2 / 3; object-fit: cover; transition: transform 700ms var(--ease) }
-  h3 { font-size: clamp(1rem, 1.3vw, 1.12rem); font-weight: 600; line-height: 1.4; letter-spacing: -.02em; overflow-wrap: anywhere }
+  h3 { font-size: clamp(1rem, 1.25vw, 1.25rem); font-weight: 600; line-height: 1.4; letter-spacing: -.02em; overflow-wrap: anywhere }
   p { color: var(--color-muted); font-size: .875rem; line-height: 1.6 }
 
   @media (hover: hover) {
@@ -48,8 +48,8 @@ const { projects, locale } = Astro.props;
   }
   @media (max-width: 670px) {
     .gallery { row-gap: 28px }
-    h3 { font-size: .95rem }
-    p { font-size: .8rem }
+    h3 { font-size: 1rem }
+    p { font-size: .75rem }
   }
   @media (prefers-reduced-motion: reduce) {
     .frame img { transition: none }
