@@ -1,4 +1,5 @@
 ---
+import { Sparkle, ChartNoAxesCombined, Compass } from "@lucide/astro";
 import { getCompany } from "../lib/content";
 import { langAttr, type Locale } from "../i18n/routing";
 
@@ -12,23 +13,31 @@ const { about } = data;
 
 const lang = (value: string, source: string) =>
   langAttr(langOf(value, source), locale);
+const linesOf = (text: string) =>
+  text
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter(Boolean);
 
 const items = [
   {
     title: "Core",
-    icon: "building",
+    Icon: Sparkle,
+    iconKey: "sparkle",
     body: about.intro,
     originalBody: original.about.intro,
   },
   {
     title: "Value",
-    icon: "growth",
+    Icon: ChartNoAxesCombined,
+    iconKey: "chart",
     body: about.message.body,
     originalBody: original.about.message.body,
   },
   {
     title: "MISSION",
-    icon: "compass",
+    Icon: Compass,
+    iconKey: "compass",
     body: about.mission.body,
     originalBody: original.about.mission.body,
   },
@@ -58,51 +67,75 @@ const items = [
     </header>
 
     <div class="strategy-grid">
-      {items.map((item) => (
+      {items.map(({ Icon, iconKey, ...item }) => (
         <article class="strategy-item">
           <header class="strategy-item-heading">
             <span class="strategy-icon-shell" aria-hidden="true">
-              <svg
-                class="strategy-icon"
-                viewBox="0 0 80 80"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.5"
-                stroke-linecap="round"
-                stroke-linejoin="round"
+              <Icon
+                class={`strategy-icon strategy-icon--${iconKey}`}
+                size={32}
+                stroke-width={1}
                 aria-hidden="true"
-              >
-              {item.icon === "building" && (
-                <>
-                  <path d="M18 66V28l22-12 22 12v38" />
-                  <path d="M12 66h56M27 66V37h26v29M40 16v10" />
-                  <path d="M31 45h4M45 45h4M31 54h4M45 54h4" />
-                </>
-              )}
-              {item.icon === "growth" && (
-                <>
-                  <path d="M15 64h50M20 57V43h10v14M35 57V35h10v22M50 57V24h10v33" />
-                  <path d="m19 31 13-10 10 6 19-15M54 12h7v7" />
-                </>
-              )}
-              {item.icon === "compass" && (
-                <>
-                  <circle cx="40" cy="40" r="25" />
-                  <circle cx="40" cy="40" r="18" />
-                  <path d="m48 27-5 16-16 10 5-17 16-9Z" />
-                  <path d="M40 11v8M40 61v8M11 40h8M61 40h8" />
-                </>
-              )}
-              </svg>
+              />
             </span>
             <h3>{item.title}</h3>
           </header>
-          <p lang={lang(item.body, item.originalBody)}>{item.body}</p>
+          {linesOf(item.body).map((line) => (
+            <p lang={lang(item.body, item.originalBody)}>{line}</p>
+          ))}
         </article>
       ))}
     </div>
   </div>
 </section>
+
+<script>
+  const strategyList = document.querySelector<HTMLElement>(".strategy-list");
+
+  if (strategyList) {
+    const items = Array.from(
+      strategyList.querySelectorAll<HTMLElement>(".strategy-item"),
+    );
+    strategyList
+      .querySelectorAll<SVGPathElement>(
+        ".strategy-icon--chart path:nth-of-type(4)",
+      )
+      .forEach((path) => path.setAttribute("pathLength", "1"));
+
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+
+    if (reduceMotion || !("IntersectionObserver" in window)) {
+      items.forEach((item) => item.classList.add("is-visible"));
+    } else {
+      strategyList.classList.add("is-animated");
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.classList.add("is-visible");
+            observer.unobserve(entry.target);
+          }
+        },
+        { threshold: 0.25 },
+      );
+
+      items.forEach((item) => observer.observe(item));
+    }
+
+    items.forEach((item) => {
+      item.addEventListener("pointerenter", (event) => {
+        if (event.pointerType === "touch") return;
+        if (!strategyList.classList.contains("is-animated")) return;
+        item.classList.remove("is-visible");
+        void item.offsetWidth;
+        item.classList.add("is-visible");
+      });
+    });
+  }
+</script>
 
 <style>
   .strategy-list {
@@ -157,7 +190,8 @@ const items = [
   .strategy-grid {
     display: grid;
     margin-top: clamp(40px, 5vw, 64px);
-    border-top: 1px solid color-mix(in srgb, var(--color-ink) 20%, transparent);
+    border-block: 1px solid
+      color-mix(in srgb, var(--color-ink) 20%, transparent);
   }
 
   .strategy-item {
@@ -185,6 +219,136 @@ const items = [
     height: 100%;
   }
 
+  .strategy-item:nth-child(1) {
+    --strategy-enter-delay: 0ms;
+  }
+
+  .strategy-item:nth-child(2) {
+    --strategy-enter-delay: 120ms;
+  }
+
+  .strategy-item:nth-child(3) {
+    --strategy-enter-delay: 240ms;
+  }
+
+  .strategy-list.is-animated .strategy-icon--sparkle {
+    opacity: 0;
+    transform: scale(0.4);
+    transform-origin: center;
+  }
+
+  .strategy-list.is-animated .strategy-item.is-visible .strategy-icon--sparkle {
+    animation: strategy-sparkle-in 560ms cubic-bezier(0.22, 1, 0.36, 1)
+      var(--strategy-enter-delay) both;
+  }
+
+  .strategy-list.is-animated
+    .strategy-icon--chart
+    :global(path:nth-of-type(4)) {
+    stroke-dasharray: 1;
+    stroke-dashoffset: -1;
+  }
+
+  .strategy-list.is-animated
+    .strategy-item.is-visible
+    .strategy-icon--chart
+    :global(path:nth-of-type(4)) {
+    animation: strategy-chart-draw 900ms cubic-bezier(0.65, 0, 0.35, 1)
+      calc(var(--strategy-enter-delay) + 120ms) both;
+  }
+
+  .strategy-list.is-animated
+    .strategy-item.is-visible
+    .strategy-icon--compass
+    :global(path) {
+    transform-box: view-box;
+    transform-origin: center;
+    animation: strategy-compass-swing 1600ms cubic-bezier(0.37, 0, 0.63, 1)
+      var(--strategy-enter-delay) both;
+  }
+
+  @keyframes strategy-sparkle-in {
+    0% {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    60% {
+      opacity: 1;
+      transform: scale(1.04);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes strategy-chart-draw {
+    from {
+      stroke-dashoffset: -1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes strategy-compass-swing {
+    0% {
+      transform: rotate(0deg);
+    }
+    12% {
+      transform: rotate(24deg);
+    }
+    25% {
+      transform: rotate(-19deg);
+    }
+    38% {
+      transform: rotate(14.5deg);
+    }
+    51% {
+      transform: rotate(-10.5deg);
+    }
+    64% {
+      transform: rotate(7deg);
+    }
+    76% {
+      transform: rotate(-4deg);
+    }
+    87% {
+      transform: rotate(1.8deg);
+    }
+    94% {
+      transform: rotate(-0.6deg);
+    }
+    100% {
+      transform: rotate(0deg);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .strategy-list.is-animated .strategy-icon--sparkle,
+    .strategy-list.is-animated
+      .strategy-icon--chart
+      :global(path:nth-of-type(4)) {
+      opacity: 1;
+      transform: none;
+      stroke-dashoffset: 0;
+    }
+
+    .strategy-list.is-animated
+      .strategy-item.is-visible
+      .strategy-icon--sparkle,
+    .strategy-list.is-animated
+      .strategy-item.is-visible
+      .strategy-icon--chart
+      :global(path:nth-of-type(4)),
+    .strategy-list.is-animated
+      .strategy-item.is-visible
+      .strategy-icon--compass
+      :global(path) {
+      animation: none;
+    }
+  }
+
   .strategy-icon-shell {
     display: block;
     width: 1.5rem;
@@ -201,11 +365,14 @@ const items = [
 
   .strategy-item p {
     max-width: 31em;
-    margin-top: 24px;
+    margin-top: 0;
     font-size: 0.875rem;
     color: var(--color-muted);
     line-height: 1.95;
-    white-space: pre-line;
+  }
+
+  .strategy-item p:first-of-type {
+    margin-top: 24px;
   }
 
   @media (max-width: 767px) {
@@ -214,7 +381,9 @@ const items = [
     }
 
     .strategy-item {
-      padding-block: 150px;
+      padding-block: 6rem;
+      max-width: clamp(240px, 80vw, 320px);
+      margin-inline: auto;
     }
 
     .strategy-item-heading {
@@ -264,7 +433,7 @@ const items = [
 
     .strategy-item {
       min-height: clamp(240px, 20vw, 320px);
-      padding: 32px clamp(24px, 3vw, 48px) 32px 0;
+      padding: 64px clamp(24px, 3vw, 48px) 64px 0;
     }
 
     .strategy-item + .strategy-item {
