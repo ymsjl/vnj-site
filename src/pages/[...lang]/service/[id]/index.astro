@@ -1,11 +1,10 @@
 ---
 import { useIntlayer } from "astro-intlayer";
 import BaseLayout from "../../../../layouts/BaseLayout.astro";
-import ReverseKicker from "../../../../components/ReverseKicker.astro";
+import ServiceSection from "../../../../components/ServiceSection.astro";
 import { getServices, slugOf } from "../../../../lib/content";
 import {
   alternatesFor,
-  langAttr,
   langParam,
   locales,
   path,
@@ -30,8 +29,6 @@ const services = await getServices(locale);
 const service = services.find((entry) => slugOf(entry.id) === id)!;
 const others = services.filter((entry) => entry !== service);
 const { title, subtitle, hero, sections } = service.data;
-// 业务正文中的空行分段，单个换行保留为行内换行。
-const split = (text: string) => text.split(/\n{2,}/);
 ---
 
 <BaseLayout
@@ -40,6 +37,12 @@ const split = (text: string) => text.split(/\n{2,}/);
   title={title}
   description={sections[0]?.paragraphs[0]?.split("\n")[0]}
   ogImage={hero}
+  stickyHeader
+  stickyTitle={title}
+  primaryLinks={others.map((entry) => ({
+    label: entry.data.title,
+    href: path(`/service/${slugOf(entry.id)}/`, locale),
+  }))}
 >
   <section class="service-hero wrap" aria-labelledby="service-title">
     <div class="hero-copy">
@@ -48,95 +51,14 @@ const split = (text: string) => text.split(/\n{2,}/);
     {subtitle !== title && <p class="hero-subtitle">{subtitle}</p>}
   </section>
 
-  <figure class="service-hero-media wrap">
-    <img src={hero} width="1920" height="823" decoding="async" alt={title} />
-    <figcaption>
-      <span>{String(site.servicesTitle)}</span>
-      <span>0{service.data.order ?? 1}</span>
-    </figcaption>
-  </figure>
-
-  {sections.map((section) => (
-    <section
-      class:list={[
-        "service-section",
-        "wrap",
-        "reverse",
-        { "with-media": Boolean(section.image) },
-      ]}
-      lang={langAttr(section.lang, locale)}
-    >
-      <ReverseKicker
-        label={String(site.servicesTitle)}
-        heading={section.heading}
-        headingPlacement={section.headingPlacement}
-      />
-      <div class="reverse-layout">
-        {section.image && (
-          <figure class="section-media">
-            <img
-              src={section.image}
-              width="1600"
-              height="900"
-              loading="lazy"
-              decoding="async"
-              alt={section.heading.replace(/\n/g, " ")}
-            />
-          </figure>
-        )}
-        <div class="reverse-content">
-          {section.headingPlacement === "right" && (
-            <div class="section-heading">
-              <h2 class="whitespace-pre-line">{section.heading}</h2>
-            </div>
-          )}
-          <div class="section-copy">
-            {section.paragraphs.flatMap(split).map((text) => (
-              <p class="whitespace-pre-line">{text}</p>
-            ))}
-          </div>
-        </div>
-      </div>
-    </section>
+  {sections.map((section, index) => (
+    <ServiceSection
+      section={section}
+      index={index}
+      locale={locale}
+      kickerLabel={String(site.servicesTitle)}
+    />
   ))}
-
-  <section class="other-section" aria-labelledby="others-title">
-    <div class="wrap">
-      <div class="other-heading">
-        <h2 id="others-title">{site.otherServices}</h2>
-      </div>
-      <ul class="other-grid">
-        {others.map((entry, index) => (
-          <li class:list={{ wide: index === 0 }}>
-            <a
-              class="other-card"
-              href={path(`/service/${slugOf(entry.id)}/`, locale)}
-            >
-              <figure>
-                <img
-                  src={entry.data.card}
-                  width="824"
-                  height="618"
-                  loading="lazy"
-                  decoding="async"
-                  alt=""
-                />
-              </figure>
-              <div class="other-card-copy">
-                <div>
-                  <span>0{index + 2}</span>
-                  <h3>{entry.data.title}</h3>
-                </div>
-                <span class="other-arrow" aria-hidden="true">
-                  ↗
-                </span>
-              </div>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
 </BaseLayout>
 
 <style>
@@ -144,371 +66,39 @@ const split = (text: string) => text.split(/\n{2,}/);
     display: grid;
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: end;
-    gap: 30px;
-    padding-top: clamp(72px, 9vw, 136px);
-    padding-bottom: clamp(64px, 8vw, 112px);
+    gap: clamp(32px, 6vw, 88px);
+    padding-top: clamp(68px, 7vw, 104px);
   }
   .hero-copy h1 {
-    max-width: 14ch;
-    font-size: clamp(2.8rem, 4.8vw, 4.8rem);
+    font-size: clamp(3rem, 0.875rem + 4vw, 4.75rem);
     font-weight: 500;
-    line-height: 1;
-    letter-spacing: -0.055em;
+    line-height: 1.02;
+    letter-spacing: -0.06em;
   }
   .hero-subtitle {
-    max-width: 16rem;
-    padding-bottom: 8px;
+    max-width: 18rem;
+    padding-bottom: 0.45em;
     color: var(--color-muted);
-    font-size: clamp(1rem, 1.5vw, 1.25rem);
-    line-height: 1.45;
+    font-size: clamp(1rem, 0.875rem + 0.25vw, 1.25rem);
+    line-height: 1.4;
+    letter-spacing: 0.01em;
   }
-  .service-hero-media {
-    position: relative;
-    width: 82%;
-    margin-left: auto;
-  }
-  .service-hero-media img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-  }
-  .service-hero-media figcaption {
-    position: absolute;
-    right: 18px;
-    bottom: 18px;
-    left: 18px;
-    display: flex;
-    justify-content: space-between;
-    padding: 10px 12px;
-    color: var(--color-light);
-    backdrop-filter: blur(10px);
-    font-size: 0.72rem;
-    font-weight: 600;
-  }
-  .service-section {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: clamp(18px, 2.2vw, 32px);
-    row-gap: clamp(56px, 7vw, 92px);
-    padding-top: clamp(112px, 13vw, 188px);
-    padding-bottom: clamp(112px, 13vw, 188px);
-  }
-  .section-heading {
-    display: block;
-    grid-column: 1 / 8;
-    grid-row: 1;
-  }
-  .section-heading h2 {
-    font-size: clamp(2.1rem, 3.4vw, 3.6rem);
-    font-weight: 600;
-    line-height: 1.14;
-    letter-spacing: -0.04em;
-  }
-  .section-copy {
-    display: grid;
-    align-content: start;
-    gap: 18px;
-    max-width: 29rem;
-    margin-top: 86px;
-    padding-top: 18px;
-    border-top: 1px solid rgb(35 57 73 / 18%);
-    color: var(--color-muted);
-    font-size: 0.94rem;
-    line-height: 1.95;
-    grid-column: 9 / 13;
-    grid-row: 1;
-  }
-  .section-media {
-    position: relative;
-    grid-column: 1 / 9;
-    grid-row: 2;
-  }
-  .section-media img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-  }
-  .service-section.reverse {
-    width: 100%;
-    max-width: none;
-    min-height: clamp(680px, 49vw, 844px);
-    margin-inline: 0;
-    display: flex;
-    flex-direction: column;
-    flex-wrap: nowrap;
-    column-gap: clamp(48px, 8vw, 120px);
-    row-gap: clamp(24px, 2.5vw, 40px);
-    align-content: center;
-    align-items: start;
-    padding: clamp(112px, 8vw, 80px)
-      max(var(--gutter), calc((100% - 1240px) / 2));
-    background: transparent;
-    color: var(--color-ink);
-  }
-  .service-section.reverse > .reverse-kicker-wrap {
-    width: 100%;
-  }
-  .service-section.reverse .reverse-layout {
-    display: flex;
-    flex-direction: row;
-    align-items: flex-start;
-    gap: clamp(48px, 8vw, 120px);
-    width: 100%;
-  }
-  .service-section.reverse .reverse-content {
-    flex: 1 1 0;
-    display: flex;
-    flex-direction: column;
-    gap: clamp(24px, 2.5vw, 40px);
-  }
-  .service-section.reverse:not(.with-media) .reverse-content {
-    margin-left: 0;
-  }
-  .service-section.reverse .section-heading {
-    align-self: start;
-    padding: 0;
-  }
-  .service-section.reverse .section-heading h2 {
-    max-width: 20em;
-    font-size: clamp(1.55rem, 2.1vw, 2.15rem);
-    font-weight: 500;
-    line-height: 1.24;
-    letter-spacing: -0.025em;
-  }
-  .service-section.reverse .section-copy {
-    align-self: start;
-    max-width: none;
-    margin: 0;
-    padding: 0px;
-    border-top: 0;
-    color: var(--color-muted);
-    font-size: 0.88rem;
-    line-height: 1.78;
-  }
-
-  .service-section.reverse .section-copy:not(:first-child) {
-    margin-block-start: 12px;
-  }
-
-  .service-section.reverse .section-copy p {
-    max-width: 38em;
-  }
-  .service-section.reverse .section-media {
-    flex: 0 1 480px;
-    max-width: 480px;
-    height: clamp(360px, 26vw, 440px);
-    min-height: 0;
-    margin: 0;
-  }
-  .service-section.reverse .section-media img {
-    height: 100%;
-    aspect-ratio: auto;
-  }
-  .other-section {
-    padding: clamp(72px, 9vw, 112px) 0;
-    background: var(--color-panel);
-  }
-  .other-heading {
-    display: grid;
-    grid-template-columns: 1fr 2fr;
-    align-items: end;
-    gap: 24px;
-    margin-bottom: clamp(28px, 4vw, 48px);
-  }
-  .other-heading h2 {
-    font-size: clamp(1.75rem, 3vw, 3rem);
-    font-weight: 500;
-    line-height: 1.12;
-    letter-spacing: -0.055em;
-  }
-  .other-grid {
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    align-items: start;
-    gap: clamp(16px, 2.5vw, 32px);
-  }
-  .other-grid li {
-    grid-column: span 4;
-  }
-  .other-grid li.wide {
-    grid-column: span 4;
-  }
-  .other-card {
-    display: block;
-  }
-  .other-card figure {
-    overflow: hidden;
-  }
-  .other-card img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    object-fit: cover;
-    transition: transform 600ms var(--ease);
-  }
-  .other-card-copy {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: 12px;
-    min-height: 112px;
-    padding: 18px 0 6px;
-  }
-  .other-card-copy > div {
-    display: grid;
-    gap: 8px;
-  }
-  .other-card-copy span {
-    color: var(--color-muted);
-    font-size: 0.72rem;
-  }
-  .other-card-copy h3 {
-    font-size: clamp(1.1rem, 1.8vw, 1.45rem);
-    font-weight: 600;
-    line-height: 1.25;
-    letter-spacing: -0.025em;
-  }
-  .other-arrow {
-    display: grid;
-    width: 38px;
-    height: 38px;
-    place-items: center;
-    border: 1px solid rgb(35 57 73 / 18%);
-    border-radius: 50%;
-    color: var(--color-ink) !important;
-    transition:
-      color 220ms var(--ease),
-      background 220ms var(--ease),
-      transform 220ms var(--ease);
-  }
-
-  @media (hover: hover) {
-    .other-card:hover img {
-      transform: scale(1.025);
-    }
-    .other-card:hover .other-arrow {
-      color: var(--color-light) !important;
-      background: var(--color-ink);
-      transform: translate(2px, -2px);
-    }
-  }
-  @media (max-width: 760px) {
+  @media (max-width: 860px) {
     .service-hero {
       grid-template-columns: 1fr;
       align-items: start;
-      gap: 24px;
-      padding-top: 44px;
-      padding-bottom: 32px;
+      gap: 18px;
+      padding-top: 40px;
     }
     .hero-copy h1 {
       max-width: 10ch;
-      font-size: clamp(2.25rem, 8vw, 3rem);
-      line-height: 1.06;
-      letter-spacing: -0.045em;
+      font-size: clamp(2.5rem, 1.5rem + 4vw, 3.25rem);
+      line-height: 1.05;
+      letter-spacing: -0.05em;
     }
     .hero-subtitle {
       padding: 0;
-    }
-    .service-hero-media {
-      width: 100%;
-    }
-    .service-hero-media img {
-      aspect-ratio: 4 / 3;
-    }
-    .service-hero-media figcaption {
-      right: 10px;
-      bottom: 10px;
-      left: 10px;
-    }
-    .service-section {
-      grid-template-columns: 1fr;
-      row-gap: 30px;
-      padding-top: 72px;
-      padding-bottom: 72px;
-    }
-    .section-heading {
-      grid-column: 1;
-      grid-row: auto;
-    }
-    .section-copy {
-      grid-column: 1;
-      grid-row: auto;
-      margin-top: 0;
-    }
-    .section-heading h2 {
-      max-width: 12ch;
-      font-size: clamp(1.85rem, 7.8vw, 2.45rem);
-      line-height: 1.16;
-      letter-spacing: -0.035em;
-    }
-    .section-media {
-      grid-column: 1;
-    }
-    .section-media img {
-      aspect-ratio: 4 / 3;
-    }
-    .service-section.reverse {
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      flex-wrap: nowrap;
-      gap: 0;
-      padding: clamp(72px, 16vw, 112px) 0;
-    }
-    .service-section.reverse > .reverse-kicker-wrap {
-      flex-basis: auto;
-    }
-    .service-section.reverse .reverse-layout {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 0;
-    }
-    .service-section.reverse .section-media {
-      order: 1;
-      flex: none;
-      width: calc(100% - var(--gutter) * 2);
-      height: auto;
-      aspect-ratio: 4 / 3;
-      margin-inline: var(--gutter);
-    }
-    .service-section.reverse .section-media img {
-      aspect-ratio: 4 / 3;
-    }
-    .service-section.reverse .reverse-content {
-      order: 2;
-      flex: none;
-      display: flex;
-      flex-direction: column;
-      gap: 24px;
-      padding: 42px var(--gutter) 48px;
-    }
-    .service-section.reverse .section-heading {
-      padding: 0;
-    }
-    .service-section.reverse .section-heading h2 {
-      font-size: clamp(1.55rem, 7vw, 2.05rem);
-    }
-    .service-section.reverse .section-copy {
-      padding: 0;
-    }
-    .other-heading {
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-    .other-grid {
-      grid-template-columns: 1fr;
-    }
-    .other-grid li,
-    .other-grid li.wide {
-      grid-column: 1;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .other-card img,
-    .other-arrow {
-      transition: none;
+      font-size: 1rem;
     }
   }
 </style>

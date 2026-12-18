@@ -21,6 +21,9 @@ interface Props {
   projectTransitions?: boolean;
   hidePrimaryNav?: boolean;
   breadcrumbItems?: Array<{ label: string; href?: string }>;
+  primaryLinks?: Array<{ label: string; href: string; desktopOnly?: boolean }>;
+  stickyHeader?: boolean;
+  stickyTitle?: string;
 }
 
 const {
@@ -35,6 +38,9 @@ const {
   projectTransitions = false,
   hidePrimaryNav = false,
   breadcrumbItems,
+  primaryLinks,
+  stickyHeader = false,
+  stickyTitle,
 } = Astro.props;
 const site = useIntlayer("site", locale);
 const pageTitle = title ? `${title} | VNJ` : String(site.meta.title);
@@ -93,6 +99,9 @@ const canonical = new URL(alternates[locale] ?? Astro.url.pathname, Astro.site);
       showHomeSections={showHomeSections}
       hidePrimaryNav={hidePrimaryNav}
       breadcrumbItems={breadcrumbItems}
+      primaryLinks={primaryLinks}
+      stickyHeader={stickyHeader}
+      stickyTitle={stickyTitle}
     />
     <main id="main" tabindex="-1">
       <slot />

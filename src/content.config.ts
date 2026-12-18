@@ -32,7 +32,10 @@ const services = defineCollection({
       .array(
         z.object({
           heading: z.string(),
-          headingPlacement: z.enum(['right', 'kicker']).optional().default('right'),
+          headingPlacement: z.enum(['right', 'kicker']).optional(),
+          theme: z.enum(['light', 'dark']).optional(),
+          mediaPosition: z.enum(['left', 'right']).optional(),
+          variant: z.enum(['split', 'text-only', 'media-only']).optional(),
           paragraphs: z.array(z.string()),
           image: z.url().optional(),
           lang: locale,

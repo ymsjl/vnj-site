@@ -1,0 +1,318 @@
+---
+import ReverseKicker from "./ReverseKicker.astro";
+import { langAttr, type Locale } from "../i18n/routing";
+
+export interface ServiceSectionData {
+  heading: string;
+  headingPlacement?: "right" | "kicker";
+  theme?: "light" | "dark";
+  mediaPosition?: "left" | "right";
+  variant?: "split" | "text-only" | "media-only";
+  paragraphs: string[];
+  image?: string;
+  lang: Locale;
+}
+
+interface Props {
+  section: ServiceSectionData;
+  index: number;
+  locale: Locale;
+  kickerLabel: string;
+}
+
+const { section, index, locale, kickerLabel } = Astro.props;
+
+const theme = section.theme ?? (index % 2 === 0 ? "light" : "dark");
+const mediaPosition =
+  section.mediaPosition ?? (index % 2 !== 0 ? "left" : "right");
+const variant = section.variant ?? (section.image ? "split" : "text-only");
+const copyText = section.paragraphs.join(" ").replace(/\s+/g, " ").trim();
+// 英文按词计量宽度，日/繁中按字形计量宽度，避免字符数跨语言失真。
+const copyLength =
+  section.lang === "en"
+    ? (copyText.match(/[A-Za-z0-9]+(?:[-’'][A-Za-z0-9]+)*/g)?.length ?? 0) * 2
+    : (copyText.match(/[\u3040-\u30ff\u3400-\u9fff]/g)?.length ?? 0);
+const longCopyThreshold = { en: 170, ja: 170, zh: 150 }[section.lang];
+const headingPlacement =
+  section.headingPlacement ??
+  (copyLength > longCopyThreshold ? "kicker" : "right");
+
+const showMedia = variant !== "text-only" && Boolean(section.image);
+const showCopy = variant !== "media-only" && section.paragraphs.length > 0;
+const headingInKicker = headingPlacement === "kicker" || !showCopy;
+const splitParagraphs = (text: string) => text.split(/\n{2,}/);
+---
+
+<section
+  class:list={[
+    "service-section",
+    `theme-${theme}`,
+    `variant-${variant}`,
+    `media-${mediaPosition}`,
+    `heading-${headingInKicker ? "kicker" : "copy"}`,
+    { "with-media": showMedia, "with-copy": showCopy },
+  ]}
+  lang={langAttr(section.lang, locale)}
+>
+  <div class="wrap section-inner">
+    <ReverseKicker
+      label={kickerLabel}
+      heading={headingInKicker ? section.heading : undefined}
+      headingPlacement={headingInKicker ? "kicker" : "right"}
+    />
+
+    {(showMedia || showCopy) && (
+      <div class="section-layout">
+        {showMedia && section.image && (
+          <figure class="section-media">
+            <img
+              src={section.image}
+              width="1600"
+              height="900"
+              loading="lazy"
+              decoding="async"
+              alt={section.heading.replace(/\n/g, " ")}
+            />
+          </figure>
+        )}
+
+        {showCopy && (
+          <>
+            {!headingInKicker && (
+              <h2 class="section-heading whitespace-pre-line">
+                {section.heading}
+              </h2>
+            )}
+            <div class="section-copy">
+              {section.paragraphs.flatMap(splitParagraphs).map((text) => (
+                <p class="whitespace-pre-line">{text}</p>
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    )}
+  </div>
+</section>
+
+<style>
+  .service-section {
+    padding-block: clamp(76px, 8vw, 120px);
+    transition: background-color 240ms var(--ease);
+  }
+
+  .service-section.theme-light {
+    background: transparent;
+    color: var(--color-ink);
+    --section-copy-color: var(--color-muted);
+    --kicker-color: var(--color-muted);
+    --kicker-rule-color: color-mix(
+      in srgb,
+      var(--color-muted) 58%,
+      transparent
+    );
+  }
+
+  .service-section.theme-dark {
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--color-dark) 94%, var(--color-light)) 0%,
+      var(--color-dark) 52%,
+      color-mix(in srgb, var(--color-dark) 91%, black) 100%
+    );
+    color: var(--color-light);
+    --section-copy-color: color-mix(
+      in srgb,
+      var(--color-light) 82%,
+      transparent
+    );
+    --kicker-color: color-mix(in srgb, var(--color-light) 74%, transparent);
+    --kicker-rule-color: color-mix(
+      in srgb,
+      var(--color-light) 34%,
+      transparent
+    );
+  }
+
+  .service-section.theme-light + .service-section.theme-light {
+    border-top: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+  }
+
+  .section-inner {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(18px, 2.2vw, 32px);
+    row-gap: clamp(32px, 4.5vw, 56px);
+  }
+
+  .section-inner > :global(.reverse-kicker-wrap) {
+    grid-column: 1 / -1;
+  }
+
+  .section-layout {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: start;
+    column-gap: clamp(24px, 4vw, 56px);
+    row-gap: clamp(20px, 2.5vw, 36px);
+  }
+
+  .variant-split.media-left .section-media {
+    grid-column: 1 / 7;
+    grid-row: 1 / span 2;
+  }
+  .variant-split.media-right .section-media {
+    grid-column: 7 / -1;
+    grid-row: 1 / span 2;
+  }
+
+  .variant-split.media-left.heading-copy .section-heading,
+  .variant-split.media-left.heading-copy .section-copy {
+    grid-column: 8 / -1;
+  }
+  .variant-split.media-right.heading-copy .section-heading,
+  .variant-split.media-right.heading-copy .section-copy {
+    grid-column: 1 / 6;
+  }
+  .heading-copy .section-heading {
+    grid-row: 1;
+  }
+  .heading-copy .section-copy {
+    grid-row: 2;
+  }
+  .heading-kicker.media-left .section-copy {
+    grid-column: 8 / -1;
+    grid-row: 1;
+  }
+  .heading-kicker.media-right .section-copy {
+    grid-column: 1 / 6;
+    grid-row: 1;
+  }
+
+  .variant-text-only.heading-copy .section-heading {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+  .variant-text-only.heading-copy .section-copy,
+  .variant-text-only.heading-kicker .section-copy {
+    grid-column: 1 / -1;
+  }
+  .variant-text-only.heading-copy .section-copy {
+    grid-row: 2;
+  }
+  .variant-text-only.heading-kicker .section-copy {
+    grid-row: 1;
+  }
+  .variant-media-only .section-media {
+    grid-column: 1 / 11;
+    grid-row: 1;
+  }
+  .service-section.variant-media-only .section-media img {
+    aspect-ratio: 16 / 9;
+  }
+
+  .section-media {
+    margin: 0;
+    overflow: clip;
+  }
+
+  .section-media img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+  }
+
+  .section-heading {
+    max-width: 32ch;
+    font-size: clamp(1.5rem, 0.875rem + 1.25vw, 2.5rem);
+    font-weight: 500;
+    line-height: 1.16;
+    letter-spacing: -0.04em;
+  }
+
+  .section-copy {
+    display: grid;
+    align-content: start;
+    gap: 20px;
+    color: var(--section-copy-color);
+    font-size: clamp(1rem, 0.875rem + 0.25vw, 1.25rem);
+    line-height: 1.85;
+  }
+
+  .section-copy p {
+    max-width: 38em;
+  }
+
+  @media (max-width: 860px) {
+    .service-section {
+      padding-block: 60px;
+    }
+
+    .section-inner {
+      display: block;
+    }
+
+    .section-layout {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 28px;
+    }
+
+    .service-section.heading-copy.variant-split .section-heading {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+    .service-section.heading-copy.variant-split .section-media {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+    .service-section.heading-copy.variant-split .section-copy {
+      grid-column: 1 / -1;
+      grid-row: 3;
+    }
+    .service-section.heading-kicker.variant-split .section-media {
+      grid-column: 1 / -1;
+      grid-row: 1;
+    }
+    .service-section.heading-kicker.variant-split .section-copy {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
+    .heading-copy.variant-text-only .section-heading,
+    .heading-copy.variant-text-only .section-copy,
+    .heading-kicker.variant-text-only .section-copy,
+    .service-section.variant-media-only .section-media {
+      grid-column: 1 / -1;
+    }
+    .heading-copy.variant-text-only .section-heading {
+      grid-row: 1;
+    }
+    .heading-copy.variant-text-only .section-copy,
+    .heading-kicker.variant-text-only .section-copy {
+      grid-row: 2;
+    }
+
+    .section-media img {
+      aspect-ratio: 4 / 3;
+    }
+
+    .section-copy {
+      padding-top: 18px;
+      font-size: 1rem;
+      line-height: 1.82;
+    }
+
+    .section-heading {
+      max-width: none;
+      font-size: clamp(1.5rem, 1.25rem + 1vw, 1.75rem);
+      line-height: 1.2;
+      letter-spacing: -0.035em;
+    }
+
+    .section-copy p {
+      max-width: 100%;
+    }
+  }
+</style>
