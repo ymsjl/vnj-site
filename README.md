@@ -31,8 +31,9 @@
 ## 目录
 
 ```
+public/
+  images/hero-city.png       首页 Hero 城市图（无损 PNG，原图直出）
 src/
-  assets/city.jpg            首页 Hero 城市图（构建时自动压缩为 webp）
   components/
     home/                    首页区块：Hero、Businesses（WHO WE ARE + 业务）、Journal（项目 + 动态）
     SiteHeader / ContactBand / SiteFooter / EntryLink

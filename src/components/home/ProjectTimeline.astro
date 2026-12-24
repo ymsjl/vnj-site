@@ -65,6 +65,31 @@ const countLabel = (index: number) => String(index + 1).padStart(2, "0");
     let maxScroll = 0;
     let stickyTop = 0;
 
+    const images = Array.from(root.querySelectorAll(".project-image"));
+    if (!motion.matches && "IntersectionObserver" in window) {
+      root.classList.add("is-reveal-ready");
+      const revealObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            entry.target.classList.add("is-revealed");
+            revealObserver.unobserve(entry.target);
+          }
+        },
+        { threshold: 0.15 },
+      );
+      images.forEach((image) => revealObserver.observe(image));
+      motion.addEventListener(
+        "change",
+        () => {
+          if (!motion.matches) return;
+          revealObserver.disconnect();
+          root.classList.remove("is-reveal-ready");
+        },
+        { once: true },
+      );
+    }
+
     const update = () => {
       frame = 0;
       if (!root.classList.contains("scroll-enabled")) return;
@@ -222,6 +247,19 @@ const countLabel = (index: number) => String(index + 1).padStart(2, "0");
     background: var(--color-panel);
   }
 
+  .project-timeline.is-reveal-ready .project-image {
+    opacity: 0;
+    transform: translateY(28px);
+    transition:
+      opacity 700ms var(--ease),
+      transform 700ms var(--ease);
+  }
+
+  .project-timeline.is-reveal-ready .project-image.is-revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
   li:nth-child(even) .project-image {
     margin-top: 70px;
   }
@@ -329,6 +367,12 @@ const countLabel = (index: number) => String(index + 1).padStart(2, "0");
   @media (prefers-reduced-motion: reduce) {
     img,
     .project-arrow {
+      transition: none;
+    }
+
+    .project-timeline.is-reveal-ready .project-image {
+      opacity: 1;
+      transform: none;
       transition: none;
     }
   }

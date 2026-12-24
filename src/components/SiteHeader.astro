@@ -142,10 +142,21 @@ const links =
 
     if (header.classList.contains("overlay")) {
       const updateOverlay = () => {
-        header.classList.toggle("is-scrolled", window.scrollY > 24);
+        const hero = document.getElementById("home");
+        header.classList.toggle(
+          "is-scrolled",
+          !!hero && hero.getBoundingClientRect().bottom <= 1,
+        );
       };
       addEventListener("scroll", updateOverlay, { passive: true });
-      updateOverlay();
+      addEventListener("resize", updateOverlay, { passive: true });
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", updateOverlay, {
+          once: true,
+        });
+      } else {
+        updateOverlay();
+      }
     }
 
     const initScrollSpy = () => {
@@ -227,16 +238,20 @@ const links =
     z-index: 4;
   }
   .site-header.overlay {
-    position: absolute;
+    position: fixed;
     inset: 0 0 auto;
+    background: transparent;
+    border-bottom: 1px solid transparent;
   }
   .site-header.overlay.is-scrolled {
-    position: fixed;
     background: color-mix(in srgb, var(--color-light) 78%, transparent);
     backdrop-filter: blur(16px) saturate(1.15);
     -webkit-backdrop-filter: blur(16px) saturate(1.15);
-    border-bottom: 1px solid
-      color-mix(in srgb, var(--color-ink) 12%, transparent);
+    border-bottom-color: color-mix(
+      in srgb,
+      var(--color-ink) 12%,
+      transparent
+    );
   }
   .site-header.sticky-header {
     position: sticky;

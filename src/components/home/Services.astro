@@ -16,9 +16,9 @@ const services = await getServices(locale);
   <h2 id="service-title" class="section-title service-section-title">
     {site.servicesTitle}
   </h2>
-  <ul>
-    {services.map((service) => (
-      <li>
+  <ul class="services-list">
+    {services.map((service, index) => (
+      <li style={`--service-index: ${index}`}>
         <a
           class="service-link"
           href={path(`/service/${slugOf(service.id)}/`, locale)}
@@ -44,6 +44,32 @@ const services = await getServices(locale);
   </ul>
 </section>
 
+<script>
+  const services = document.querySelector<HTMLElement>(".services");
+  const servicesList = services?.querySelector<HTMLElement>(".services-list");
+
+  if (services && servicesList) {
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!reduceMotion && "IntersectionObserver" in window) {
+      services.classList.add("is-animated");
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            services.classList.add("is-visible");
+            observer.disconnect();
+          }
+        },
+        { threshold: 0.15 },
+      );
+
+      observer.observe(servicesList);
+    }
+  }
+</script>
+
 <style>
   .services {
     width: min(1240px, calc(100% - var(--gutter) * 2));
@@ -58,6 +84,24 @@ const services = await getServices(locale);
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: clamp(28px, 4vw, 52px) 10px;
+  }
+  .services.is-animated .services-list li {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  .services.is-animated.is-visible .services-list li {
+    animation: service-item-fade-up 700ms var(--ease)
+      calc(var(--service-index, 0) * 110ms) both;
+  }
+  @keyframes service-item-fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
   .service-link {
     display: block;
@@ -105,6 +149,13 @@ const services = await getServices(locale);
     }
     .service-copy {
       column-gap: 10px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .services.is-animated .services-list li {
+      opacity: 1;
+      transform: none;
+      animation: none;
     }
   }
 </style>
